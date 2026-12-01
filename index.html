@@ -1,286 +1,571 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>林佳麒 C.C.LIN 開發 (AAA測試頁)</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>小C 開發銷售交叉工作台｜中山區重點開發</title>
   <style>
     :root {
-      --bg: #f3f6f4;
-      --card: #ffffff;
-      --primary: #4a6b5d;
-      --primary-light: #e6efe9;
-      --text: #24332d;
-      --muted: #5c7067;
-      --border: #d5e0da;
-      --accent: #2f5243;
+      --bg: #f4f6f5;
+      --panel: #ffffff;
+      --ink: #1b2a2f;
+      --muted: #5c7075;
+      --teal: #0e6655;
+      --teal-soft: #e6f3f0;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --line: #d8e1de;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
-
-    /* 密碼鎖定遮罩層 */
-    #lockScreen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
     }
-    .lock-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 28px 24px; width: 100%; max-width: 360px; text-align: center;
-      box-shadow: 0 8px 24px rgba(47, 82, 67, 0.12);
-    }
-    .lock-box h2 { margin: 0 0 8px 0; color: var(--accent); font-size: 1.2rem; }
-    .lock-box p { margin: 0 0 18px 0; color: var(--muted); font-size: 0.9rem; }
-    .lock-error { color: #c0392b; font-size: 0.85rem; margin-top: 10px; display: none; }
-
-    /* 主畫面樣式 */
-    #appContent { display: none; }
     header {
-      background: var(--primary); color: #fff; padding: 18px 20px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: #143642;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-    .header-tag { font-size: 0.85rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 20px; }
-    .lock-btn {
-      background: rgba(0,0,0,0.22); color: #fff; border: 1px solid rgba(255,255,255,0.3);
-      padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; cursor: pointer;
+    header h1 { margin: 0; font-size: 18px; }
+    header small { color: #cbd5e1; font-size: 12px; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .lock-btn:hover { background: rgba(0,0,0,0.38); }
-    .tabs {
-      display: flex; background: var(--card); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 10;
+    .btn-primary {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+      font-weight: 600;
     }
-    .tab-btn {
-      flex: 1; padding: 14px 10px; border: none; background: none; font-size: 0.95rem;
-      font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent;
+    .btn-primary:hover { opacity: 0.92; }
+    .layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 16px;
+      max-width: 1440px;
+      margin: 16px auto;
+      padding: 0 16px;
     }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-light); }
-    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-    .card h3 { margin: 0 0 8px 0; font-size: 1.05rem; color: var(--accent); display: flex; justify-content: space-between; }
-    .badge { font-size: 0.75rem; background: var(--primary-light); color: var(--primary); padding: 2px 8px; border-radius: 12px; }
-    .card p { margin: 6px 0; font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
-    .input-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; color: var(--accent); }
-    input, textarea, select {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.95rem; background: #fafcfb;
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tabs button {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid var(--line);
+      background: #f8faf9;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
     }
-    button.action {
-      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
-      border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; width: 100%;
+    .tabs button.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
     }
-    button.action:hover { background: var(--accent); }
-    .result-box {
-      margin-top: 14px; padding: 14px; background: var(--primary-light);
-      border-radius: 8px; border-left: 4px solid var(--primary); font-size: 0.95rem; line-height: 1.6;
+    .search-box {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 13px;
     }
-    .todo-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
-    .todo-item:last-child { border-bottom: none; }
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+    .item-list li {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .item-list li:hover { background: #f7faf9; }
+    .item-list li.selected {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .b-teal { background: var(--teal-soft); color: var(--teal); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      font-size: 13px;
+    }
+    .kv { background: #f8faf9; padding: 8px 10px; border-radius: 6px; }
+    .kv span { display: block; font-size: 11px; color: var(--muted); }
+    .timeline { border-left: 2px solid var(--teal); padding-left: 14px; margin: 10px 0; }
+    .tl-item { position: relative; margin-bottom: 12px; font-size: 13px; }
+    .tl-item::before {
+      content: "";
+      width: 9px; height: 9px;
+      background: var(--teal);
+      border-radius: 50%;
+      position: absolute;
+      left: -19px; top: 5px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 130px auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 700px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    input, select {
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .match-box {
+      border: 1px dashed var(--teal);
+      background: #f6fbf9;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .link-pill {
+      display: inline-block;
+      margin: 4px 6px 0 0;
+      padding: 4px 10px;
+      background: #fff;
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-
-<!-- 登入驗證視窗 -->
-<div id="lockScreen">
-  <div class="lock-box">
-    <h2>🌲 林佳麒 C.C.LIN｜Go找房</h2>
-    <p>內部開發與數據測試區，請輸入通行密碼</p>
-    <div class="input-group">
-      <input type="password" id="passInput" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') unlock()" />
-    </div>
-    <button class="action" onclick="unlock()">解鎖進入</button>
-    <div id="lockError" class="lock-error">密碼錯誤，請重新確認</div>
-  </div>
-</div>
-
-<!-- 戰情室主內容 -->
-<div id="appContent">
   <header>
-    <h1>🌲 小C 中山區開發與內容戰情室</h1>
-    <div class="header-right">
-      <span class="header-tag">住商不動產建國民生加盟店｜AAA 測試區</span>
-      <button class="lock-btn" onclick="lockApp()">🔒 鎖定</button>
+    <div>
+      <h1>中山區開發銷售交叉工作台 <small>事緩則圓，人緩則安，語遲則貴</small></h1>
+      <small>林佳麒｜住商不動產建國民生加盟店・物件／客戶／謄本歸檔與追蹤連動</small>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="exportData()">匯出 JSON 備份</button>
+      <button class="btn" onclick="resetDemo()">重設範例資料</button>
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('pool', this)">1. 四大開發追蹤池</button>
-    <button class="tab-btn" onclick="switchTab('calc', this)">2. 實坪單價試算</button>
-    <button class="tab-btn" onclick="switchTab('content', this)">3. AI 開發信／貼文模板</button>
+  <div class="layout">
+    <!-- 左側索引與追蹤提醒欄 -->
+    <aside>
+      <div class="card">
+        <div class="tabs">
+          <button id="tab-prop" class="active" onclick="switchMode('prop')">開發物件</button>
+          <button id="tab-person" onclick="switchMode('person')">客戶／屋主</button>
+          <button id="tab-due" onclick="switchMode('due')">追蹤提醒</button>
+        </div>
+        <input class="search-box" id="searchInput" placeholder="搜尋門牌、社區、姓名、電話或編號..." oninput="renderList()" />
+        <ul class="item-list" id="itemList"></ul>
+      </div>
+    </aside>
+
+    <!-- 右側交叉詳情與即時更新區 -->
+    <main id="detailArea"></main>
   </div>
 
-  <div class="container">
-    <!-- 分頁 1：四大追蹤池 -->
-    <div id="pool" class="panel active">
-      <div class="grid">
-        <div class="card">
-          <h3>東主_合龍興標準房 <span class="badge">主力屋</span></h3>
-          <p><strong>範圍：</strong>合江街、龍江路、興安街標準正2~3房</p>
-          <p><strong>切入點：</strong>總價帶＋主建物實坪對比，避開高公設新案抗性。</p>
-        </div>
-        <div class="card">
-          <h3>西輔_松吉春小宅套 <span class="badge">收租/首購</span></h3>
-          <p><strong>範圍：</strong>松江路、吉林路、長春路小坪數</p>
-          <p><strong>切入點：</strong>116年租金補貼新制（6.88㎡/戶上限）隔套合規檢視。</p>
-        </div>
-        <div class="card">
-          <h3>社區_興安華城 <span class="badge">重點社區</span></h3>
-          <p><strong>範圍：</strong>興安華城各棟別動態與實價登錄</p>
-          <p><strong>切入點：</strong>低公設比優勢、同棟最新成交行情建檔。</p>
-        </div>
-        <div class="card">
-          <h3>自售_中山南 <span class="badge">每日07:25掃描</span></h3>
-          <p><strong>範圍：</strong>基隆河以南 591／屋主自售新上架</p>
-          <p><strong>切入點：</strong>不畫大餅，提供實價登錄與社區行情建檔報告。</p>
-        </div>
-      </div>
+  <script>
+    const STORAGE_KEY = 'cc_realtor_workbench_v1';
 
-      <div class="card" style="margin-top: 16px;">
-        <h3>📋 今日開發與行銷檢核清單（本機自動記憶）</h3>
-        <div id="checklist">
-          <label class="todo-item"><input type="checkbox" id="t1" onchange="saveChecks()"> 07:25 檢視房地快搜四大追蹤池新上架／降價通知</label>
-          <label class="todo-item"><input type="checkbox" id="t2" onchange="saveChecks()"> 核對目標物件電傳謄本與主建物實坪</label>
-          <label class="todo-item"><input type="checkbox" id="t3" onchange="saveChecks()"> 寄出本週中山區社區行情建檔開發信 / 591 訊息</label>
-          <label class="todo-item"><input type="checkbox" id="t4" onchange="saveChecks()"> 更新方格子／社群短貼文排程（116年租金補貼／在地行情）</label>
-        </div>
-      </div>
-    </div>
+    // 預載自你上傳的 Excel、健診表、出價表與天祥路謄本／競品資料
+    const defaultDB = {
+      properties: [
+        {
+          id: 'P001',
+          district: '中山區',
+          title: '天祥路48巷3號（1樓收租／店住潛力）',
+          buildingType: '公寓（加強磚造）',
+          floor: '1F / 共3層',
+          pingMain: 10.76,
+          pingTotal: 10.76,
+          pingLand: 5.65,
+          zoning: '第四種住宅區',
+          builtYear: '民國56年04月（約59年）',
+          priceAsk: 3368,
+          status: 'A案・重點開發',
+          ownerId: 'C001',
+          archiveRef: '1131203台北市中山區天祥路48巷3號.pdf｜同巷競品 YC1232651',
+          lastUpdated: '2026-11-28',
+          nextFollowUp: '2026-12-01',
+          logs: [
+            { date: '2024-12-03', type: '調閱謄本', note: '建號04383-000，地號0309-0002，登記用途住家用，所有權人通訊地在中正區南海路2巷。' },
+            { date: '2026-11-20', type: '競品比對', note: '對照同巷一樓收租案 YC1232651（開價3,368萬、單價313萬/坪、現況美髮店），確認坪數結構一致。' },
+            { date: '2026-11-28', type: '開發追蹤', note: '整理屋主通訊地址與周邊都更整合背景，準備寄出第二輪精準開發信。' }
+          ],
+          offers: [
+            { buyer: '陳小姐', amount: 1250, method: '口頭出價', result: '不收', date: '04/25' },
+            { buyer: '江太太', amount: 1200, method: '斡旋出價', result: '直接退斡旋', date: '04/27 (A01440)' },
+            { buyer: '王先生', amount: 1250, method: '斡旋出價', result: '直接退斡旋', date: '05/15 (A01456)' }
+          ]
+        },
+        {
+          id: 'P002',
+          district: '中山區',
+          title: '興安華城 15F-5（復興北路190巷13號）',
+          buildingType: '電梯大樓',
+          floor: '15F',
+          pingMain: 22.5,
+          pingTotal: 31.2,
+          pingLand: 4.8,
+          zoning: '住三之二',
+          builtYear: '民國85年',
+          priceAsk: 2880,
+          status: 'B・持續追蹤',
+          ownerId: 'C002',
+          archiveRef: '興安華城實價登錄分析檔｜永和保生路戶籍對照',
+          lastUpdated: '2026-11-19',
+          nextFollowUp: '2026-12-03',
+          logs: [
+            { date: '2026-11-19', type: '寄開發信', note: '推算屋主持有逾6年已過房地合一2.0重稅期，寄出社區行情分析開發信。' }
+          ],
+          offers: []
+        }
+      ],
+      people: [
+        {
+          id: 'C001',
+          role: '主（屋主）',
+          code: '1131203-01',
+          name: '巫＊＊（天祥路48巷屋主）',
+          phone: '待查核（戶籍：中正區南海路2巷）',
+          priority: 'A',
+          needSummary: '持有民國56年老透天/公寓一樓，具收租與整合價值',
+          budgetMax: 0,
+          prefDistrict: '中山區',
+          prefType: '公寓',
+          minPing: 0,
+          linkedPropIds: ['P001'],
+          lastUpdated: '2026-11-28',
+          nextFollowUp: '2026-12-01',
+          logs: [
+            { date: '2024-12-03', type: '戶籍建檔', note: '由建物所有權部取得登記地址，列入中正區跨區拜訪與郵寄名單。' }
+          ]
+        },
+        {
+          id: 'C002',
+          role: '主（屋主）',
+          code: '1151119-01',
+          name: '興安華城 15F 屋主',
+          phone: '通訊地：永和保生路',
+          priority: 'B',
+          needSummary: '目前開價 2,880 萬，預估取得成本約 1,875～2,143 萬',
+          budgetMax: 0,
+          prefDistrict: '中山區',
+          prefType: '電梯大樓',
+          minPing: 0,
+          linkedPropIds: ['P002'],
+          lastUpdated: '2026-11-19',
+          nextFollowUp: '2026-12-03',
+          logs: [
+            { date: '2026-11-19', type: '開發寄信', note: '已寄發針對性開發信，待本週追蹤是否收到。' }
+          ]
+        },
+        {
+          id: 'C003',
+          role: '買（買方）',
+          code: '1151125-02',
+          name: '林先生（首購換屋健診客戶）',
+          phone: '0968-783-477（範例）',
+          priority: 'A',
+          needSummary: '快速購屋健診：預算3,000萬內、中山區、電梯2～3房、近捷運與公園',
+          budgetMax: 3000,
+          prefDistrict: '中山區',
+          prefType: '電梯大樓',
+          minPing: 20,
+          linkedPropIds: [],
+          lastUpdated: '2026-11-25',
+          nextFollowUp: '2026-12-01',
+          logs: [
+            { date: '2026-11-25', type: '購屋健診', note: '完成快速購屋健診表：自備款充足，希望屋齡35年內、主建物20坪以上。' }
+          ]
+        }
+      ]
+    };
 
-    <!-- 分頁 2：實坪與面積換算器 -->
-    <div id="calc" class="panel">
-      <div class="card">
-        <h3>📐 總價帶 × 主建物實坪單價試算（屋主溝通神器）</h3>
-        <div class="input-group">
-          <label>物件開價 / 成交總價（萬元）</label>
-          <input type="number" id="price" placeholder="例如：2380" />
-        </div>
-        <div class="grid">
-          <div class="input-group">
-            <label>權狀總面積（平方公尺 ㎡）</label>
-            <input type="number" id="totalSqm" placeholder="例如：85.5" />
-          </div>
-          <div class="input-group">
-            <label>主建物面積（平方公尺 ㎡）</label>
-            <input type="number" id="mainSqm" placeholder="例如：62.4" />
-          </div>
-        </div>
-        <button class="action" onclick="calculateRealPing()">立即換算實坪與面積</button>
-        <div id="calcResult" class="result-box" style="display:none;"></div>
-      </div>
-    </div>
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultDB);
+    let currentMode = 'prop'; // 'prop' | 'person' | 'due'
+    let selectedType = 'prop';
+    let selectedId = db.properties[0]?.id || null;
 
-    <!-- 分頁 3：一鍵複製開發信與 AI 指令 -->
-    <div id="content" class="panel">
-      <div class="card">
-        <h3>✍️ 屋主無痛建檔訊息（591 / 開發信底稿）</h3>
-        <div class="input-group">
-          <label>社區名稱 / 路段</label>
-          <input type="text" id="commName" value="興安華城" />
-        </div>
-        <div class="input-group">
-          <label>近期周邊成交亮點（數據背書）</label>
-          <input type="text" id="compData" value="近期同區段低公設產品實坪單價穩定，買方詢問度集中在總價 2,000～2,600 萬區間" />
-        </div>
-        <button class="action" onclick="generateScript()">生成誠實數據版訊息並複製</button>
-        <textarea id="scriptOutput" rows="7" style="margin-top:12px;" readonly></textarea>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  // 預設登入密碼（可自行修改引號內的文字）
-  const PASSCODE = "107";
-
-  function unlock() {
-    const val = document.getElementById('passInput').value;
-    if (val === PASSCODE) {
-      sessionStorage.setItem('aaa_unlocked', 'true');
-      showApp();
-    } else {
-      document.getElementById('lockError').style.display = 'block';
-      document.getElementById('passInput').value = '';
-      document.getElementById('passInput').focus();
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
-  }
 
-  function lockApp() {
-    sessionStorage.removeItem('aaa_unlocked');
-    document.getElementById('appContent').style.display = 'none';
-    document.getElementById('lockScreen').style.display = 'flex';
-    document.getElementById('passInput').value = '';
-    document.getElementById('lockError').style.display = 'none';
-  }
-
-  function showApp() {
-    document.getElementById('lockScreen').style.display = 'none';
-    document.getElementById('appContent').style.display = 'block';
-  }
-
-  function switchTab(id, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-  }
-
-  function calculateRealPing() {
-    const price = parseFloat(document.getElementById('price').value);
-    const totalSqm = parseFloat(document.getElementById('totalSqm').value);
-    const mainSqm = parseFloat(document.getElementById('mainSqm').value);
-    if (!price || !totalSqm || !mainSqm) { alert('請完整輸入總價、權狀面積與主建物面積'); return; }
-
-    const totalPing = (totalSqm * 0.3025).toFixed(2);
-    const mainPing = (mainSqm * 0.3025).toFixed(2);
-    const totalUnit = (price / totalPing).toFixed(1);
-    const mainUnit = (price / mainPing).toFixed(1);
-    const ratio = ((mainSqm / totalSqm) * 100).toFixed(1);
-    const maxSubsidyUnits = Math.floor(totalSqm / 6.88);
-
-    const box = document.getElementById('calcResult');
-    box.style.display = 'block';
-    box.innerHTML = `
-      <strong>📊 換算結果（依 1 ㎡ = 0.3025 坪）：</strong><br>
-      • <strong>權狀總坪數：</strong>${totalPing} 坪（權狀單價約 <strong>${totalUnit} 萬/坪</strong>）<br>
-      • <strong>主建物實坪：</strong>${mainPing} 坪（主建物實坪單價約 <strong>${mainUnit} 萬/坪</strong>｜主建物佔比 ${ratio}%）<br>
-      • <strong>116年租金補貼試算參考：</strong>依稅籍面積 ÷ 6.88 ㎡ 門檻，同址最多可核定 <strong>${maxSubsidyUnits} 戶</strong>
-    `;
-  }
-
-  function generateScript() {
-    const comm = document.getElementById('commName').value;
-    const data = document.getElementById('compData').value;
-    const text = `您好，我是住商不動產建國民生加盟店的林佳麒（小C），長期深耕中山區基隆河以南與${comm}周邊。\n\n看到您在網上刊登的物件，不打擾您，單純想向您致意。目前我正在整理${comm}最新一季的「主建物實坪與成交行情建檔」（${data}）。\n\n若您未來有需要最新實價登錄明細或稅費試算參考，歡迎隨時告訴我，我再將整理好的紙本或電子資料提供給您參考，祝您順心！\n\n住商不動產建國民生加盟店 林佳麒（小C）`;
-    const out = document.getElementById('scriptOutput');
-    out.value = text;
-    out.select();
-    navigator.clipboard.writeText(text);
-    alert('已生成並複製到剪貼簿，可直接貼上 591 或 LINE！');
-  }
-
-  function saveChecks() {
-    ['t1','t2','t3','t4'].forEach(id => {
-      localStorage.setItem('aaa_' + id, document.getElementById(id).checked);
-    });
-  }
-
-  window.onload = () => {
-    if (sessionStorage.getItem('aaa_unlocked') === 'true') {
-      showApp();
-    } else {
-      document.getElementById('passInput').focus();
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
     }
-    ['t1','t2','t3','t4'].forEach(id => {
-      document.getElementById(id).checked = localStorage.getItem('aaa_' + id) === 'true';
-    });
-  };
-</script>
-</body>
-</html>
+
+    function daysAgo(dateStr) {
+      if (!dateStr) return 999;
+      const d1 = new Date(dateStr + 'T00:00:00');
+      const d2 = new Date(todayStr() + 'T00:00:00');
+      return Math.round((d2 - d1) / 86400000);
+    }
+
+    function formatAgo(dateStr) {
+      const diff = daysAgo(dateStr);
+      if (diff <= 0) return '今天更新';
+      if (diff === 1) return '1 天前更新';
+      return `${diff} 天前更新`;
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-prop').classList.toggle('active', mode === 'prop');
+      document.getElementById('tab-person').classList.toggle('active', mode === 'person');
+      document.getElementById('tab-due').classList.toggle('active', mode === 'due');
+      renderList();
+    }
+
+    function selectRecord(type, id) {
+      selectedType = type;
+      selectedId = id;
+      renderList();
+      renderDetail();
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const ul = document.getElementById('itemList');
+      ul.innerHTML = '';
+
+      let items = [];
+      if (currentMode === 'prop') {
+        items = db.properties.map(p => ({ type: 'prop', data: p }));
+      } else if (currentMode === 'person') {
+        items = db.people.map(c => ({ type: 'person', data: c }));
+      } else {
+        // 追蹤提醒模式：撈出今日到期、已逾期或超過7天未更新者
+        const pDue = db.properties
+          .filter(p => daysAgo(p.nextFollowUp) >= 0 || daysAgo(p.lastUpdated) >= 7)
+          .map(p => ({ type: 'prop', data: p }));
+        const cDue = db.people
+          .filter(c => daysAgo(c.nextFollowUp) >= 0 || daysAgo(c.lastUpdated) >= 7)
+          .map(c => ({ type: 'person', data: c }));
+        items = [...pDue, ...cDue];
+      }
+
+      items = items.filter(({ data }) => JSON.stringify(data).toLowerCase().includes(q));
+
+      if (!items.length) {
+        ul.innerHTML = '<li style="cursor:default;color:#64748b;">目前沒有符合條件的紀錄</li>';
+        return;
+      }
+
+      items.forEach(({ type, data }) => {
+        const li = document.createElement('li');
+        if (type === selectedType && data.id === selectedId) li.classList.add('selected');
+        const overdue = daysAgo(data.nextFollowUp) >= 0;
+        const stale = daysAgo(data.lastUpdated) >= 7;
+
+        if (type === 'prop') {
+          li.innerHTML = `
+            <div>
+              <span class="badge b-teal">${data.district}</span>
+              <span class="badge ${overdue ? 'b-red' : 'b-amber'}">${overdue ? '需追蹤：' + data.nextFollowUp : formatAgo(data.lastUpdated)}</span>
+            </div>
+            <strong style="display:block;margin:4px 0;">${data.title}</strong>
+            <small style="color:#5c7075;">開價 ${data.priceAsk} 萬｜主建 ${data.pingMain} 坪｜${data.status}</small>
+          `;
+        } else {
+          li.innerHTML = `
+            <div>
+              <span class="badge b-teal">${data.role}・${data.priority}級</span>
+              <span class="badge ${overdue ? 'b-red' : (stale ? 'b-amber' : 'b-teal')}">${overdue ? '到期追蹤' : formatAgo(data.lastUpdated)}</span>
+            </div>
+            <strong style="display:block;margin:4px 0;">${data.name}</strong>
+            <small style="color:#5c7075;">${data.needSummary}</small>
+          `;
+        }
+        li.onclick = () => selectRecord(type, data.id);
+        ul.appendChild(li);
+      });
+    }
+
+    function renderDetail() {
+      const box = document.getElementById('detailArea');
+      if (selectedType === 'prop') {
+        const p = db.properties.find(x => x.id === selectedId);
+        if (!p) return;
+        const owner = db.people.find(c => c.id === p.ownerId);
+        // 自動配對買方
+        const matchedBuyers = db.people.filter(c =>
+          c.role.includes('買') &&
+          (!c.budgetMax || c.budgetMax >= p.priceAsk) &&
+          (!c.minPing || p.pingMain >= c.minPing)
+        );
+
+        box.innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+              <div>
+                <span class="badge b-teal">${p.id}・${p.district}</span>
+                <span class="badge b-amber">${formatAgo(p.lastUpdated)}</span>
+                <span class="badge b-red">下次追蹤：${p.nextFollowUp}</span>
+                <h2 style="margin:6px 0 4px;">${p.title}</h2>
+                <small style="color:#5c7075;">歸檔來源：${p.archiveRef}</small>
+              </div>
+              <div>
+                <select id="propStatusSelect" onchange="updatePropStatus('${p.id}', this.value)">
+                  ${['A案・重點開發', 'B・持續追蹤', '已簽委託', '已成交／結案'].map(s =>
+                    `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`
+                  ).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="kv"><span>坪數結構</span>主建 ${p.pingMain} 坪／總坪 ${p.pingTotal} 坪／土地 ${p.pingLand} 坪</div>
+              <div class="kv"><span>建築與分區</span>${p.buildingType}・${p.floor}・${p.zoning}</div>
+              <div class="kv"><span>完工屋齡</span>${p.builtYear}</div>
+              <div class="kv"><span>開價與單價推估</span>${p.priceAsk} 萬（約 ${(p.priceAsk / p.pingTotal).toFixed(1)} 萬/坪）</div>
+            </div>
+
+            <div class="match-box">
+              <strong>交叉關聯：</strong>
+              ${owner ? `<button class="link-pill" onclick="selectRecord('person','${owner.id}')">屋主：${owner.name}（${owner.priority}級）</button>` : '尚未綁定屋主'}
+              <div style="margin-top:6px;">
+                <strong>自動配對買方（${matchedBuyers.length} 位）：</strong>
+                ${matchedBuyers.length
+                  ? matchedBuyers.map(b => `<button class="link-pill" onclick="selectRecord('person','${b.id}')">${b.name}（預算${b.budgetMax}萬）</button>`).join('')
+                  : '<span style="color:#64748b;">目前無符合預算／坪數之買方</span>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:15px;">新增追蹤紀錄（自動更新時間與提醒日）</h3>
+            <div class="form-row">
+              <select id="logType">
+                <option value="電話／LINE追蹤">電話／LINE追蹤</option>
+                <option value="寄開發信">寄開發信</option>
+                <option value="調閱謄本／實價">調閱謄本／實價</option>
+                <option value="現場勘查／拜訪">現場勘查／拜訪</option>
+                <option value="買方帶看">買方帶看</option>
+              </select>
+              <input id="logNote" placeholder="輸入本次聯絡或查核重點..." />
+              <select id="nextDays">
+                <option value="1">1 天後提醒</option>
+                <option value="3" selected>3 天後提醒</option>
+                <option value="7">7 天後提醒</option>
+                <option value="14">14 天後提醒</option>
+              </select>
+              <button class="btn btn-primary" onclick="addLog('prop','${p.id}')">記錄並更新</button>
+            </div>
+
+            <h3 style="margin:16px 0 8px;font-size:15px;">歷程時間軸（共 ${p.logs.length} 筆）</h3>
+            <div class="timeline">
+              ${p.logs.slice().reverse().map(l => `
+                <div class="tl-item">
+                  <strong>${l.date}</strong> <span class="badge b-teal">${l.type}</span>
+                  <div>${l.note}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          ${p.offers && p.offers.length ? `
+          <div class="card">
+            <h3 style="margin:0 0 8px;font-size:15px;">出價與斡旋紀錄對照（平均 ${(p.offers.reduce((a,b)=>a+b.amount,0)/p.offers.length).toFixed(0)} 萬）</h3>
+            <div class="grid-2">
+              ${p.offers.map(o => `
+                <div class="kv">
+                  <span>${o.date}・${o.method}（${o.result}）</span>
+                  <strong>${o.buyer}：${o.amount} 萬</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>` : ''}
+        `;
+      } else {
+        const c = db.people.find(x => x.id === selectedId);
+        if (!c) return;
+        const linkedProps = db.properties.filter(p => c.linkedPropIds.includes(p.id));
+        const matchedProps = c.role.includes('買')
+          ? db.properties.filter(p => (!c.budgetMax || p.priceAsk <= c.budgetMax) && (!c.minPing || p.pingMain >= c.minPing))
+          : [];
+
+        box.innerHTML = `
+          <div class="card">
+            <span class="badge b-teal">${c.code}・${c.role}・優先度 ${c.priority}</span>
+            <span class="badge b-amber">${formatAgo(c.lastUpdated)}</span>
+            <span class="badge b-red">下次追蹤：${c.nextFollowUp}</span>
+            <h2 style="margin:6px 0 4px;">${c.name}</h2>
+            <p style="margin:4px 0;font-size:13px;color:#5c7075;">聯絡／戶籍資訊：${c.phone}</p>
+            <div class="kv" style="margin-top:8px;"><span>需求／持有摘要</span>${c.needSummary}</div>
+
+            <div class="match-box">
+              <strong>名下／關聯物件：</strong>
+              ${linkedProps.length
+                ? linkedProps.map(p => `<button class="link-pill" onclick="selectRecord('prop','${p.id}')">${p.title}</button>`).join('')
+                : '無直接名下物件'}
+              ${c.role.includes('買') ? `
+                <div style="margin-top:6px;">
+                  <strong>系統自動配對物件（${matchedProps.length} 件）：</strong>
+                  ${matchedProps.length
+                    ? matchedProps.map(p => `<button class="link-pill" onclick="selectRecord('prop','${p.id}')">${p.title}（${p.priceAsk}萬）</button>`).join('')
+                    : '<span style="color:#64748b;">暫無符合條件之物件</span>'}
+                </div>` : ''}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:15px;">新增客戶互動紀錄（自動更新狀態與提醒）</h3>
+            <div class="form-row">
+              <select id="logType">
+                <option value="LINE詢問需求">LINE詢問需求</option>
+                <option value="電話回訪">電話回訪</option>
+                <option value="帶看回饋">帶看回饋</option>
+                <option value="出價斡旋">出價斡旋</option>
+              </select>
+              <input id="logNote" placeholder="記錄客戶反應、預算調整或售屋動機..." />
+              <select id="nextDays">
+                <option valu
