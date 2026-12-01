@@ -17,12 +17,35 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* 密碼鎖定遮罩層 */
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 28px 24px; width: 100%; max-width: 360px; text-align: center;
+      box-shadow: 0 8px 24px rgba(47, 82, 67, 0.12);
+    }
+    .lock-box h2 { margin: 0 0 8px 0; color: var(--accent); font-size: 1.2rem; }
+    .lock-box p { margin: 0 0 18px 0; color: var(--muted); font-size: 0.9rem; }
+    .lock-error { color: #c0392b; font-size: 0.85rem; margin-top: 10px; display: none; }
+
+    /* 主畫面樣式 */
+    #appContent { display: none; }
     header {
       background: var(--primary); color: #fff; padding: 18px 20px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
-    header span { font-size: 0.85rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 20px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-tag { font-size: 0.85rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 20px; }
+    .lock-btn {
+      background: rgba(0,0,0,0.22); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; cursor: pointer;
+    }
+    .lock-btn:hover { background: rgba(0,0,0,0.38); }
     .tabs {
       display: flex; background: var(--card); border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 10;
@@ -64,96 +87,143 @@
 </head>
 <body>
 
-<header>
-  <h1>🌲 小C 中山區開發與內容戰情室</h1>
-  <span>住商不動產建國民生加盟店｜AAA 測試區</span>
-</header>
-
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('pool', this)">1. 四大開發追蹤池</button>
-  <button class="tab-btn" onclick="switchTab('calc', this)">2. 實坪單價試算</button>
-  <button class="tab-btn" onclick="switchTab('content', this)">3. AI 開發信／貼文模板</button>
+<!-- 登入驗證視窗 -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <h2>🌲 小C 中山區戰情室</h2>
+    <p>內部開發與數據測試區，請輸入通行密碼</p>
+    <div class="input-group">
+      <input type="password" id="passInput" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') unlock()" />
+    </div>
+    <button class="action" onclick="unlock()">解鎖進入</button>
+    <div id="lockError" class="lock-error">密碼錯誤，請重新確認</div>
+  </div>
 </div>
 
-<div class="container">
-  <!-- 分頁 1：四大追蹤池 -->
-  <div id="pool" class="panel active">
-    <div class="grid">
-      <div class="card">
-        <h3>東主_合龍興標準房 <span class="badge">主力屋</span></h3>
-        <p><strong>範圍：</strong>合江街、龍江路、興安街標準正2~3房</p>
-        <p><strong>切入點：</strong>總價帶＋主建物實坪對比，避開高公設新案抗性。</p>
-      </div>
-      <div class="card">
-        <h3>西輔_松吉春小宅套 <span class="badge">收租/首購</span></h3>
-        <p><strong>範圍：</strong>松江路、吉林路、長春路小坪數</p>
-        <p><strong>切入點：</strong>116年租金補貼新制（6.88㎡/戶上限）隔套合規檢視。</p>
-      </div>
-      <div class="card">
-        <h3>社區_興安華城 <span class="badge">重點社區</span></h3>
-        <p><strong>範圍：</strong>興安華城各棟別動態與實價登錄</p>
-        <p><strong>切入點：</strong>低公設比優勢、同棟最新成交行情建檔。</p>
-      </div>
-      <div class="card">
-        <h3>自售_中山南 <span class="badge">每日07:25掃描</span></h3>
-        <p><strong>範圍：</strong>基隆河以南 591／屋主自售新上架</p>
-        <p><strong>切入點：</strong>不畫大餅，提供實價登錄與社區行情建檔報告。</p>
-      </div>
+<!-- 戰情室主內容 -->
+<div id="appContent">
+  <header>
+    <h1>🌲 小C 中山區開發與內容戰情室</h1>
+    <div class="header-right">
+      <span class="header-tag">住商不動產建國民生加盟店｜AAA 測試區</span>
+      <button class="lock-btn" onclick="lockApp()">🔒 鎖定</button>
     </div>
+  </header>
 
-    <div class="card" style="margin-top: 16px;">
-      <h3>📋 今日開發與行銷檢核清單（本機自動記憶）</h3>
-      <div id="checklist">
-        <label class="todo-item"><input type="checkbox" id="t1" onchange="saveChecks()"> 07:25 檢視房地快搜四大追蹤池新上架／降價通知</label>
-        <label class="todo-item"><input type="checkbox" id="t2" onchange="saveChecks()"> 核對目標物件電傳謄本與主建物實坪</label>
-        <label class="todo-item"><input type="checkbox" id="t3" onchange="saveChecks()"> 寄出本週中山區社區行情建檔開發信 / 591 訊息</label>
-        <label class="todo-item"><input type="checkbox" id="t4" onchange="saveChecks()"> 更新方格子／社群短貼文排程（116年租金補貼／在地行情）</label>
-      </div>
-    </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('pool', this)">1. 四大開發追蹤池</button>
+    <button class="tab-btn" onclick="switchTab('calc', this)">2. 實坪單價試算</button>
+    <button class="tab-btn" onclick="switchTab('content', this)">3. AI 開發信／貼文模板</button>
   </div>
 
-  <!-- 分頁 2：實坪與面積換算器 -->
-  <div id="calc" class="panel">
-    <div class="card">
-      <h3>📐 總價帶 × 主建物實坪單價試算（屋主溝通神器）</h3>
-      <div class="input-group">
-        <label>物件開價 / 成交總價（萬元）</label>
-        <input type="number" id="price" placeholder="例如：2380" />
-      </div>
+  <div class="container">
+    <!-- 分頁 1：四大追蹤池 -->
+    <div id="pool" class="panel active">
       <div class="grid">
-        <div class="input-group">
-          <label>權狀總面積（平方公尺 ㎡）</label>
-          <input type="number" id="totalSqm" placeholder="例如：85.5" />
+        <div class="card">
+          <h3>東主_合龍興標準房 <span class="badge">主力屋</span></h3>
+          <p><strong>範圍：</strong>合江街、龍江路、興安街標準正2~3房</p>
+          <p><strong>切入點：</strong>總價帶＋主建物實坪對比，避開高公設新案抗性。</p>
         </div>
-        <div class="input-group">
-          <label>主建物面積（平方公尺 ㎡）</label>
-          <input type="number" id="mainSqm" placeholder="例如：62.4" />
+        <div class="card">
+          <h3>西輔_松吉春小宅套 <span class="badge">收租/首購</span></h3>
+          <p><strong>範圍：</strong>松江路、吉林路、長春路小坪數</p>
+          <p><strong>切入點：</strong>116年租金補貼新制（6.88㎡/戶上限）隔套合規檢視。</p>
+        </div>
+        <div class="card">
+          <h3>社區_興安華城 <span class="badge">重點社區</span></h3>
+          <p><strong>範圍：</strong>興安華城各棟別動態與實價登錄</p>
+          <p><strong>切入點：</strong>低公設比優勢、同棟最新成交行情建檔。</p>
+        </div>
+        <div class="card">
+          <h3>自售_中山南 <span class="badge">每日07:25掃描</span></h3>
+          <p><strong>範圍：</strong>基隆河以南 591／屋主自售新上架</p>
+          <p><strong>切入點：</strong>不畫大餅，提供實價登錄與社區行情建檔報告。</p>
         </div>
       </div>
-      <button class="action" onclick="calculateRealPing()">立即換算實坪與面積</button>
-      <div id="calcResult" class="result-box" style="display:none;"></div>
-    </div>
-  </div>
 
-  <!-- 分頁 3：一鍵複製開發信與 AI 指令 -->
-  <div id="content" class="panel">
-    <div class="card">
-      <h3>✍️ 屋主無痛建檔訊息（591 / 開發信底稿）</h3>
-      <div class="input-group">
-        <label>社區名稱 / 路段</label>
-        <input type="text" id="commName" value="興安華城" />
+      <div class="card" style="margin-top: 16px;">
+        <h3>📋 今日開發與行銷檢核清單（本機自動記憶）</h3>
+        <div id="checklist">
+          <label class="todo-item"><input type="checkbox" id="t1" onchange="saveChecks()"> 07:25 檢視房地快搜四大追蹤池新上架／降價通知</label>
+          <label class="todo-item"><input type="checkbox" id="t2" onchange="saveChecks()"> 核對目標物件電傳謄本與主建物實坪</label>
+          <label class="todo-item"><input type="checkbox" id="t3" onchange="saveChecks()"> 寄出本週中山區社區行情建檔開發信 / 591 訊息</label>
+          <label class="todo-item"><input type="checkbox" id="t4" onchange="saveChecks()"> 更新方格子／社群短貼文排程（116年租金補貼／在地行情）</label>
+        </div>
       </div>
-      <div class="input-group">
-        <label>近期周邊成交亮點（數據背書）</label>
-        <input type="text" id="compData" value="近期同區段低公設產品實坪單價穩定，買方詢問度集中在總價 2,000～2,600 萬區間" />
+    </div>
+
+    <!-- 分頁 2：實坪與面積換算器 -->
+    <div id="calc" class="panel">
+      <div class="card">
+        <h3>📐 總價帶 × 主建物實坪單價試算（屋主溝通神器）</h3>
+        <div class="input-group">
+          <label>物件開價 / 成交總價（萬元）</label>
+          <input type="number" id="price" placeholder="例如：2380" />
+        </div>
+        <div class="grid">
+          <div class="input-group">
+            <label>權狀總面積（平方公尺 ㎡）</label>
+            <input type="number" id="totalSqm" placeholder="例如：85.5" />
+          </div>
+          <div class="input-group">
+            <label>主建物面積（平方公尺 ㎡）</label>
+            <input type="number" id="mainSqm" placeholder="例如：62.4" />
+          </div>
+        </div>
+        <button class="action" onclick="calculateRealPing()">立即換算實坪與面積</button>
+        <div id="calcResult" class="result-box" style="display:none;"></div>
       </div>
-      <button class="action" onclick="generateScript()">生成誠實數據版訊息並複製</button>
-      <textarea id="scriptOutput" rows="7" style="margin-top:12px;" readonly></textarea>
+    </div>
+
+    <!-- 分頁 3：一鍵複製開發信與 AI 指令 -->
+    <div id="content" class="panel">
+      <div class="card">
+        <h3>✍️ 屋主無痛建檔訊息（591 / 開發信底稿）</h3>
+        <div class="input-group">
+          <label>社區名稱 / 路段</label>
+          <input type="text" id="commName" value="興安華城" />
+        </div>
+        <div class="input-group">
+          <label>近期周邊成交亮點（數據背書）</label>
+          <input type="text" id="compData" value="近期同區段低公設產品實坪單價穩定，買方詢問度集中在總價 2,000～2,600 萬區間" />
+        </div>
+        <button class="action" onclick="generateScript()">生成誠實數據版訊息並複製</button>
+        <textarea id="scriptOutput" rows="7" style="margin-top:12px;" readonly></textarea>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+  // 預設登入密碼（可自行修改引號內的文字）
+  const PASSCODE = "107107";
+
+  function unlock() {
+    const val = document.getElementById('passInput').value;
+    if (val === PASSCODE) {
+      sessionStorage.setItem('aaa_unlocked', 'true');
+      showApp();
+    } else {
+      document.getElementById('lockError').style.display = 'block';
+      document.getElementById('passInput').value = '';
+      document.getElementById('passInput').focus();
+    }
+  }
+
+  function lockApp() {
+    sessionStorage.removeItem('aaa_unlocked');
+    document.getElementById('appContent').style.display = 'none';
+    document.getElementById('lockScreen').style.display = 'flex';
+    document.getElementById('passInput').value = '';
+    document.getElementById('lockError').style.display = 'none';
+  }
+
+  function showApp() {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('appContent').style.display = 'block';
+  }
+
   function switchTab(id, btn) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -200,7 +270,13 @@
       localStorage.setItem('aaa_' + id, document.getElementById(id).checked);
     });
   }
+
   window.onload = () => {
+    if (sessionStorage.getItem('aaa_unlocked') === 'true') {
+      showApp();
+    } else {
+      document.getElementById('passInput').focus();
+    }
     ['t1','t2','t3','t4'].forEach(id => {
       document.getElementById(id).checked = localStorage.getItem('aaa_' + id) === 'true';
     });
