@@ -44,35 +44,9 @@
       max-width: 460px;
       background: var(--card);
       border-radius: 20px;
-      padding: 20px 22px 24px;
+      padding: 22px 22px 24px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
       height: fit-content;
-    }
-    .top-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .nav-back {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--primary);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .nav-back:hover {
-      text-decoration: underline;
-    }
-    .nav-badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--primary);
-      background: #e8f3ed;
-      padding: 3px 10px;
-      border-radius: 20px;
     }
     .header {
       text-align: center;
@@ -396,11 +370,6 @@
 </head>
 <body>
   <div class="container">
-    <div class="top-nav">
-      <a href="https://ekls9521436.github.io/" class="nav-back">← 返回小C名片</a>
-      <span class="nav-badge">Go找房｜試算工具</span>
-    </div>
-
     <div class="header">
       <h1>房貸月付金即時試算表</h1>
       <p>自備款、寬限期與各期本息一鍵算清</p>
@@ -411,20 +380,19 @@
       <div class="tab" id="tab-p" onclick="setMode('p')">本金平均攤還</div>
     </div>
 
-    <div class="form-group">
-      <label>房屋總價 (萬元) <span>快速點選或直接輸入</span></label>
-      <div class="row">
+    <div class="row">
+      <div class="form-group">
+        <label>房屋總價 (萬元)</label>
         <input type="text" inputmode="numeric" id="price" value="1800" oninput="handleIntInput(this, 999999)" onfocus="this.select()">
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span style="font-size:13px; font-weight:700; color:#555; white-space:nowrap;">成數%</span>
-          <input type="text" inputmode="numeric" id="ltv" value="70" oninput="handleIntInput(this, 100)" onfocus="this.select()">
-        </div>
       </div>
-      <div class="preset-row">
-        <button type="button" class="preset-btn" onclick="setPrice(1200)">1,200萬</button>
-        <button type="button" class="preset-btn" onclick="setPrice(1800)">1,800萬</button>
-        <button type="button" class="preset-btn" onclick="setPrice(2500)">2,500萬</button>
-        <button type="button" class="preset-btn" onclick="setPrice(3500)">3,500萬</button>
+      <div class="form-group">
+        <label>貸款成數 (%)</label>
+        <input type="text" inputmode="decimal" id="ltv" value="70" oninput="handleDecInput(this, 100)" onfocus="this.select()">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" onclick="setLtv(70)">7成</button>
+          <button type="button" class="preset-btn" onclick="setLtv(75)">7.5成</button>
+          <button type="button" class="preset-btn" onclick="setLtv(80)">8成</button>
+        </div>
       </div>
     </div>
 
@@ -451,7 +419,7 @@
 
     <div class="form-group">
       <label>年利率 (%) <span>可自由輸入或點選參考</span></label>
-      <input type="text" inputmode="decimal" id="rate" value="2.50" oninput="handleDecInput(this)" onfocus="this.select()">
+      <input type="text" inputmode="decimal" id="rate" value="2.50" oninput="handleDecInput(this, 30)" onfocus="this.select()">
       <div class="preset-row">
         <button type="button" class="preset-btn" onclick="setRate('2.85')">一般/二房 2.85%</button>
         <button type="button" class="preset-btn" onclick="setRate('2.50')">首購行情 2.50%</button>
@@ -529,7 +497,7 @@
       calc();
     }
 
-    function handleDecInput(el) {
+    function handleDecInput(el, maxVal) {
       var v = el.value.replace(/[^0-9.]/g, '');
       var parts = v.split('.');
       if (parts.length > 2) {
@@ -542,8 +510,8 @@
       } else if (v.length > 1 && v[0] === '0' && v[1] !== '.') {
         v = v.replace(/^0+/, '') || '0';
       }
-      if (parseFloat(v) > 30) {
-        v = '30';
+      if (maxVal && parseFloat(v) > maxVal) {
+        v = String(maxVal);
       }
       el.value = v;
       calc();
@@ -556,8 +524,8 @@
       calc();
     }
 
-    function setPrice(val) {
-      document.getElementById('price').value = val;
+    function setLtv(val) {
+      document.getElementById('ltv').value = val;
       calc();
     }
 
