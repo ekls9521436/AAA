@@ -499,7 +499,7 @@
 
     function loadLatestFeeds() {
       // 1. 先嘗試讀取同網域 GitHub Actions 自動生成的 feeds.json（0.05 秒秒開）
-      fetch('https://ekls9521436.github.io/feeds.json?t=' + Math.floor(Date.now() / 600000))
+      fetch('https://ekls9521436.github.io/AAA/feeds.json?t=' + Math.floor(Date.now() / 600000))
         .then(function(r) {
           if (!r.ok) throw new Error('no_feeds_json');
           return r.json();
