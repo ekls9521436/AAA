@@ -288,6 +288,7 @@
     }
     .feed-badge.yt { background: #d93025; }
     .feed-badge.vocus { background: #006837; }
+    .feed-badge.myhousing { background: #c4161c; }
     .feed-date { font-size: 11px; color: #888888; font-weight: 500; }
     .feed-title {
       font-size: 13.5px;
@@ -447,13 +448,14 @@
       </div>
     </details>
 
+    <!-- 三平台全自動最新動態（YouTube + 方格子 + 住展找房 按時間最新混排前 3 則） -->
     <div class="feed-section" id="feed-section">
       <div class="feed-header">
         <h2>📌 最新市場觀點與影音</h2>
-        <span class="feed-hint">全平台同步更新</span>
+        <span class="feed-hint">三平台同步更新</span>
       </div>
       <div class="feed-list" id="feed-list">
-        <div class="feed-loading">正在同步最新文章與影音...</div>
+        <div class="feed-loading">正在同步最新觀點與影音...</div>
       </div>
     </div>
 
@@ -519,11 +521,19 @@
       if (!items || items.length === 0) {
         items = [
           {
+            source: 'myhousing',
+            badge: '住展觀點',
+            title: '林佳麒(C.C.LIN)｜住展找房專家觀點專區 →',
+            link: 'https://www.myhousingex.com.tw/agents/8LXXWRGR',
+            date: '精選',
+            thumb: FALLBACK_THUMB
+          },
+          {
             source: 'vocus',
-            badge: '方格子專欄',
+            badge: '方格子',
             title: '台北市中山區實價行情與不動產稅務解析專欄 →',
             link: 'https://vocus.cc/salon/cclin_realty',
-            date: '精選文章',
+            date: '專欄',
             thumb: FALLBACK_THUMB
           },
           {
@@ -531,7 +541,7 @@
             badge: 'YouTube',
             title: 'Go找房｜林佳麒 C.C.LIN 帶看與買賣攻略頻道 →',
             link: 'https://www.youtube.com/@cclin_realty',
-            date: '影音頻道',
+            date: '影音',
             thumb: FALLBACK_THUMB
           }
         ];
@@ -569,67 +579,29 @@
       ]);
     }
 
-    // 解析方格子沙龍主頁 HTML 內的 __NEXT_DATA__ JSON
-    function parseVocusHtml(htmlText) {
-      var m = htmlText.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
-      if (!m || !m[1]) return [];
-      var nextData = JSON.parse(m[1]);
-      var fallback = nextData.props && nextData.props.pageProps && nextData.props.pageProps.fallback;
-      if (!fallback) return [];
-
-      var rawList = [];
-      for (var key in fallback) {
-        if (key.indexOf('/api/contents') !== -1 && Array.isArray(fallback[key]) && fallback[key][0]) {
-          rawList = fallback[key][0].contents || [];
-          break;
-        }
-      }
-      return rawList.slice(0, 3).map(function(item) {
-        var art = item.article || item;
-        var cid = item.contentId || art._id;
-        var pubStr = item.publishAt || art.lastPublishAt || '';
-        var thumbUrl = (art.thumbnailUrl && art.thumbnailUrl.indexOf('http') === 0) ? art.thumbnailUrl : FALLBACK_THUMB;
-        return {
-          source: 'vocus',
-          badge: '方格子專欄',
-          title: (item.title || art.title || '').trim(),
-          link: 'https://vocus.cc/article/' + cid,
-          pubTime: new Date(pubStr).getTime() || 0,
-          date: formatDateStr(pubStr),
-          thumb: thumbUrl
-        };
-      });
-    }
-
-    // 多代理輪詢讀取方格子主頁，確保穩定抓到文章
-    function fetchVocusArticles() {
-      var target = encodeURIComponent('https://vocus.cc/salon/cclin_realty');
+    // 多代理輪詢工具（針對需要跨域讀取的網頁）
+    function fetchViaProxies(targetUrl) {
+      var enc = encodeURIComponent(targetUrl);
       var proxies = [
-        'https://corsproxy.io/?url=' + target,
-        'https://api.codetabs.com/v1/proxy?quest=' + target,
-        'https://api.allorigins.win/raw?url=' + target
+        'https://corsproxy.io/?url=' + enc,
+        'https://api.codetabs.com/v1/proxy?quest=' + enc,
+        'https://api.allorigins.win/raw?url=' + enc
       ];
-
-      function tryProxy(idx) {
-        if (idx >= proxies.length) return Promise.resolve([]);
-        return fetchTextWithTimeout(proxies[idx], 5500)
-          .then(function(txt) {
-            var list = parseVocusHtml(txt);
-            if (list && list.length > 0) return list;
-            return tryProxy(idx + 1);
-          })
-          .catch(function() {
-            return tryProxy(idx + 1);
-          });
+      function tryIdx(i) {
+        if (i >= proxies.length) return Promise.reject(new Error('all_proxies_failed'));
+        return fetchTextWithTimeout(proxies[i], 5500).catch(function() {
+          return tryIdx(i + 1);
+        });
       }
-      return tryProxy(0);
+      return tryIdx(0);
     }
 
-    function loadLatestFeeds() {
+    // 1. 抓取 YouTube 頻道 (UCfksNT92F2eIHlO9TDTorvg) 最新影片
+    function fetchYtVideos() {
       var ytRss = encodeURIComponent('https://www.youtube.com/feeds/videos.xml?channel_id=UCfksNT92F2eIHlO9TDTorvg');
       var ytApiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + ytRss;
 
-      var fetchYt = fetchTextWithTimeout(ytApiUrl, 6000)
+      return fetchTextWithTimeout(ytApiUrl, 6000)
         .then(function(txt) {
           var data = JSON.parse(txt);
           if (data.status !== 'ok' || !data.items) return [];
@@ -646,9 +618,71 @@
           });
         })
         .catch(function() { return []; });
+    }
 
-      Promise.all([fetchVocusArticles(), fetchYt]).then(function(results) {
-        var combined = results[0].concat(results[1]);
+    // 2. 抓取方格子沙龍 (cclin_realty) 最新文章
+    function fetchVocusPosts() {
+      return fetchViaProxies('https://vocus.cc/salon/cclin_realty')
+        .then(function(htmlText) {
+          var m = htmlText.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+          if (!m || !m[1]) return [];
+          var nextData = JSON.parse(m[1]);
+          var fallback = nextData.props && nextData.props.pageProps && nextData.props.pageProps.fallback;
+          if (!fallback) return [];
+
+          var rawList = [];
+          for (var key in fallback) {
+            if (key.indexOf('/api/contents') !== -1 && Array.isArray(fallback[key]) && fallback[key][0]) {
+              rawList = fallback[key][0].contents || [];
+              break;
+            }
+          }
+          return rawList.slice(0, 3).map(function(item) {
+            var art = item.article || item;
+            var cid = item.contentId || art._id;
+            var pubStr = item.publishAt || art.lastPublishAt || '';
+            var thumbUrl = (art.thumbnailUrl && art.thumbnailUrl.indexOf('http') === 0) ? art.thumbnailUrl : FALLBACK_THUMB;
+            return {
+              source: 'vocus',
+              badge: '方格子',
+              title: (item.title || art.title || '').trim(),
+              link: 'https://vocus.cc/article/' + cid,
+              pubTime: new Date(pubStr).getTime() || 0,
+              date: formatDateStr(pubStr),
+              thumb: thumbUrl
+            };
+          });
+        })
+        .catch(function() { return []; });
+    }
+
+    // 3. 抓取住展找房專家專頁 (8LXXWRGR) 最新觀點文章
+    function fetchMyhousingPosts() {
+      return fetchViaProxies('https://www.myhousingex.com.tw/agents/8LXXWRGR')
+        .then(function(htmlText) {
+          var m = htmlText.match(/<script data-page="app" type="application\/json">([\s\S]*?)<\/script>/);
+          if (!m || !m[1]) return [];
+          var pageData = JSON.parse(m[1]);
+          var posts = (pageData.props && pageData.props.posts) || [];
+          return posts.slice(0, 3).map(function(p) {
+            var thumbUrl = (p.imageUrl && p.imageUrl.indexOf('http') === 0) ? p.imageUrl : FALLBACK_THUMB;
+            return {
+              source: 'myhousing',
+              badge: '住展觀點',
+              title: (p.title || '').trim(),
+              link: 'https://www.myhousingex.com.tw/agents/8LXXWRGR/posts/' + p.id,
+              pubTime: new Date(p.date).getTime() || 0,
+              date: formatDateStr(p.date),
+              thumb: thumbUrl
+            };
+          });
+        })
+        .catch(function() { return []; });
+    }
+
+    function loadLatestFeeds() {
+      Promise.all([fetchMyhousingPosts(), fetchVocusPosts(), fetchYtVideos()]).then(function(results) {
+        var combined = results[0].concat(results[1]).concat(results[2]);
         combined.sort(function(a, b) {
           return b.pubTime - a.pubTime;
         });
