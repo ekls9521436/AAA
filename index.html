@@ -3,15 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>電子名片版面預覽圖例｜林佳麒 C.C.LIN</title>
+  <title>林佳麒 C.C.LIN｜住商不動產</title>
+  <link rel="canonical" href="https://ekls9521436.github.io/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23006837'/><text x='50' y='65' font-family='sans-serif' font-size='44' font-weight='bold' fill='white' text-anchor='middle'>CC</text></svg>">
+  <meta name="description" content="北市中山區房仲｜林佳麒 C.C.LIN（CCLIN / 小C）。深耕台北市中山區，陪你從看屋、算行情到談個好價格。中山區買賣交給小C，讓成家這件事變簡單。">
+
+  <!-- Open Graph 社群分享預覽設定（LINE / Facebook） -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="林佳麒 C.C.LIN｜住商不動產">
+  <meta property="og:title" content="林佳麒 C.C.LIN｜住商不動產｜Go找房">
+  <meta property="og:description" content="深耕台北市中山區，陪你從看屋、算行情到談個好價格。中山區買賣交給小C，讓成家這件事變簡單。">
+  <meta property="og:url" content="https://ekls9521436.github.io/">
+  <meta property="og:image" content="https://ekls9521436.github.io/avatar.jpg">
+
   <style>
     :root {
       --primary: #006837;
-      --accent: #73ae43;
-      --bg: #eef2ef;
+      --primary-light: #e8f3ed;
+      --accent-green: #73ae43;
+      --accent-green-hover: #629936;
+      --bg: #f6f8f7;
       --card: #ffffff;
       --text: #222222;
-      --muted: #666666;
+      --muted: #555555;
       --border: #dce5df;
     }
     * {
@@ -20,385 +34,561 @@
     }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 20px 16px;
       background: var(--bg);
       color: var(--text);
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
     }
-    /* 頂部預覽切換器 */
-    .preview-bar {
+    .container {
       width: 100%;
-      max-width: 420px;
-      background: #1e2923;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    }
-    .preview-title {
-      font-size: 12px;
-      color: #a8c9b5;
-      margin-bottom: 8px;
-      text-align: center;
-      font-weight: 600;
-    }
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .mode-btn {
-      padding: 8px 6px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: transparent;
-      color: #ddd;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .mode-btn.active {
-      background: var(--accent);
-      color: #111;
-      border-color: var(--accent);
-    }
-
-    /* 手機名片模擬框 */
-    .phone-frame {
-      width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--card);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      border: 1px solid #e2e8e4;
+      border-radius: 20px;
+      padding: 24px 22px 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      height: fit-content;
     }
-    .mini-profile {
+    /* 頂部操作列 */
+    .top-bar {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      justify-content: flex-end;
+      margin-bottom: 4px;
     }
-    .avatar-circle {
-      width: 52px;
-      height: 52px;
+    .share-btn {
+      background: #f0f5f2;
+      color: var(--primary);
+      border: 1px solid #cce3d5;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s;
+    }
+    .share-btn:hover {
+      background: #e1eee7;
+    }
+    /* 大頭貼區塊 */
+    .avatar-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 12px;
       border-radius: 50%;
+      padding: 3px;
       background: linear-gradient(135deg, #006837, #73ae43);
-      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 104, 55, 0.18);
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #006837;
+      display: block;
+    }
+    /* 標題與自我介紹 */
+    h1 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: 0.5px;
+    }
+    .bio {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .bio strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+    /* 社群圖示列 */
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .social-link {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f2f7f4;
+      color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 17px;
-      flex-shrink: 0;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid #e0ece5;
     }
-    .profile-info h2 {
-      margin: 0 0 3px;
-      font-size: 17px;
-      color: var(--primary);
+    .social-link:hover {
+      background: var(--primary);
+      color: #ffffff;
+      transform: translateY(-2px);
     }
-    .profile-info p {
-      margin: 0;
-      font-size: 12px;
-      color: var(--muted);
+    .social-link svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
     }
-
-    /* 可折疊小工具區 */
-    .accordion-btn {
+    /* 聯絡與物件按鈕區（白底綠框） */
+    .contact-group {
+      display: grid;
+      gap: 10px;
+    }
+    .outline-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
       width: 100%;
-      padding: 13px 16px;
+      padding: 12px 16px;
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid #8fc174;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .outline-btn:hover {
+      background: #f4faf1;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .outline-btn .icon-badge {
+      position: absolute;
+      left: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    .icon-phone {
+      background: #006837;
+    }
+    .icon-line {
+      background: #06c755;
+    }
+    .icon-house {
+      background: #73ae43;
+    }
+    /* 分隔線 */
+    .divider {
+      height: 3px;
+      background: var(--accent-green);
+      border-radius: 2px;
+      margin: 14px 0;
+      opacity: 0.85;
+    }
+    /* 可折疊便捷小工具區（預設收合） */
+    .tools-accordion-btn {
+      width: 100%;
+      padding: 12px 16px;
       background: #f0f7f3;
+      color: var(--primary);
       border: 1.5px solid #bfe0cc;
       border-radius: 12px;
-      color: var(--primary);
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 800;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, border-color 0.2s;
     }
-    .accordion-btn:hover {
+    .tools-accordion-btn:hover {
       background: #e4f2ea;
+      border-color: var(--primary);
+    }
+    .tools-accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tools-accordion-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #4f7a61;
     }
     .accordion-arrow {
-      transition: transform 0.25s;
-      font-size: 13px;
+      font-size: 12px;
+      transition: transform 0.25s ease;
     }
-    .accordion-btn.open .accordion-arrow {
+    .tools-accordion-btn.open .accordion-arrow {
       transform: rotate(180deg);
     }
-    .tools-panel {
+    .tool-group {
       display: none;
-      margin-top: 8px;
-      padding: 10px;
-      background: #fafcfb;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      gap: 8px;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .tool-group.open {
+      display: grid;
+    }
+    .solid-btn {
+      display: flex;
       flex-direction: column;
-    }
-    .tools-panel.open {
-      display: flex;
-    }
-    .tool-item {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      background: #ffffff;
-      border: 1px solid #e1ebe5;
-      border-radius: 9px;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--accent-green);
+      color: #ffffff;
+      border-radius: 12px;
       text-decoration: none;
-      color: #222;
-      font-size: 13.5px;
-      font-weight: 700;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(115, 174, 67, 0.22);
     }
-    .tool-item span {
+    .solid-btn:hover {
+      background: var(--accent-green-hover);
+      transform: translateY(-1px);
+    }
+    .solid-btn .btn-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .solid-btn .btn-sub {
       font-size: 11.5px;
-      color: var(--primary);
-      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 2px;
     }
 
-    /* 最新動態區 */
+    /* 最新動態區塊（左圖右文 4:3 精巧卡片） */
     .feed-section {
       margin-top: 18px;
+      text-align: left;
     }
     .feed-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       margin-bottom: 10px;
     }
-    .feed-header h3 {
+    .feed-header h2 {
       margin: 0;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
-      color: #222;
+      color: #1f2d24;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
-    .feed-header span {
+    .feed-hint {
       font-size: 11px;
-      color: var(--muted);
-      background: #f1f4f2;
-      padding: 3px 8px;
+      color: #6b7d72;
+      background: #f1f5f3;
+      padding: 2px 8px;
       border-radius: 10px;
+      font-weight: 600;
     }
-
-    /* 樣式一：左圖右文 (4:3 縮圖框) */
-    .feed-list.compact {
+    .feed-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
-    .compact .feed-card {
+    .feed-card {
       display: flex;
+      align-items: center;
       gap: 11px;
       padding: 9px;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: #fff;
-      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s ease;
     }
-    .compact .thumb-box {
+    .feed-card:hover {
+      border-color: var(--accent-green);
+      background: #fafdfb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 104, 55, 0.06);
+    }
+    .feed-thumb {
       width: 92px;
-      height: 69px; /* 固定 4:3 */
+      height: 69px; /* 固定 4:3 比例 */
       border-radius: 8px;
       overflow: hidden;
       flex-shrink: 0;
+      background: #1a3326;
       position: relative;
-      background: #111;
     }
-    .compact .thumb-box img {
+    .feed-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-
-    /* 樣式二：上圖下文 (16:9 寬幅) */
-    .feed-list.large {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .feed-body {
+      flex: 1;
+      min-width: 0;
     }
-    .large .feed-card {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .large .thumb-box {
-      width: 100%;
-      aspect-ratio: 16 / 9; /* 固定 16:9 */
-      overflow: hidden;
-      position: relative;
-      background: #111;
-    }
-    .large .thumb-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .large .card-body {
-      padding: 11px 13px;
-    }
-
-    /* 標籤與標題共用樣式 */
-    .meta-row {
+    .feed-meta {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
-    .badge {
+    .feed-badge {
       font-size: 10.5px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 5px;
-      color: #fff;
+      color: #ffffff;
+      line-height: 1.2;
     }
-    .badge.yt { background: #d93025; }
-    .badge.vocus { background: #006837; }
-    .ratio-tag {
-      font-size: 10px;
-      color: #777;
-      background: #f2f2f2;
-      padding: 1px 5px;
-      border-radius: 4px;
+    .feed-badge.yt {
+      background: #d93025;
     }
-    .date-text {
+    .feed-badge.vocus {
+      background: #006837;
+    }
+    .feed-date {
       font-size: 11px;
-      color: #888;
-      margin-left: auto;
+      color: #888888;
+      font-weight: 500;
     }
-    .card-title {
+    .feed-title {
       font-size: 13.5px;
       font-weight: 700;
-      line-height: 1.4;
-      color: #222;
+      line-height: 1.38;
+      color: #222222;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .feed-loading {
+      text-align: center;
+      font-size: 12.5px;
+      color: #777;
+      padding: 16px 0;
+      background: #fafcfb;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* 底部版權 */
+    .footer {
+      margin-top: 20px;
+      font-size: 11.5px;
+      color: #888;
+      line-height: 1.6;
+    }
+    /* 複製成功提示框 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 34, 34, 0.9);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .toast.show {
+      opacity: 1;
+    }
   </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    "@id": "https://ekls9521436.github.io/#agent",
+    "name": "林佳麒 C.C.LIN",
+    "alternateName": ["CCLIN", "cclin", "C.C.LIN", "C.C. Lin", "小C", "Go找房"],
+    "jobTitle": "不動產經紀營業員",
+    "identifier": "(108)登字第352811號",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "住商不動產 建國民生加盟店 / 豐陞不動產仲介經紀有限公司"
+    },
+    "areaServed": {
+      "@type": "AdministrativeArea",
+      "name": "台北市中山區"
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "TW",
+      "addressLocality": "中山區",
+      "addressRegion": "台北市",
+      "streetAddress": "建國北路二段107號"
+    },
+    "telephone": "+886-968-783-477",
+    "url": "https://ekls9521436.github.io/",
+    "image": "https://ekls9521436.github.io/avatar.jpg",
+    "sameAs": [
+      "https://www.instagram.com/cclin_realty",
+      "https://www.facebook.com/cclin.realty",
+      "https://www.youtube.com/@cclin_realty",
+      "https://vocus.cc/salon/cclin_realty",
+      "https://www.myhousingex.com.tw/agents/8LXXWRGR",
+      "https://e68.hbhousing.com.tw/index.php?page=1&broker=A813A068#House_List"
+    ]
+  }
+  </script>
 </head>
 <body>
-
-  <div class="preview-bar">
-    <div class="preview-title">👆 點擊切換兩種縮圖排版比例（可實際測試不同形狀圖片裁切）</div>
-    <div class="mode-switch">
-      <button class="mode-btn active" id="btn-compact" onclick="setLayout('compact')">① 左圖右文（4:3 精巧）</button>
-      <button class="mode-btn" id="btn-large" onclick="setLayout('large')">② 上圖下文（16:9 寬幅）</button>
+  <div class="container">
+    <div class="top-bar">
+      <button type="button" class="share-btn" onclick="sharePage()">🔗 分享名片</button>
     </div>
-  </div>
 
-  <div class="phone-frame">
-    <!-- 頂部名片頭像示意 -->
-    <div class="mini-profile">
-      <div class="avatar-circle">C.C</div>
-      <div class="profile-info">
-        <h2>林佳麒 C.C.LIN（小C）</h2>
-        <p>住商不動產 建國民生加盟店｜中山區買賣與稅務</p>
+    <!-- 大頭貼（保留原住展雜誌經紀人專頁連結） -->
+    <a href="https://www.myhousingex.com.tw/agents/8LXXWRGR" target="_blank" rel="noopener" style="text-decoration:none;">
+      <div class="avatar-wrap">
+        <img src="avatar.jpg" alt="林佳麒 C.C.LIN｜Go找房" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23006837%22/><text x=%2250%22 y=%2258%22 font-family=%22sans-serif%22 font-size=%2234%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>CC</text></svg>';">
       </div>
+    </a>
+
+    <h1>林佳麒 C.C.LIN｜Go找房</h1>
+    <p class="bio">
+      <strong>深耕台北市中山區｜住商不動產</strong><br>
+      陪你從看屋、算行情到談個好價格。<br>
+      中山區買賣交給小C，讓成家這件事變簡單。
+    </p>
+
+    <!-- 四大社群平台連結 -->
+    <div class="socials">
+      <!-- Instagram -->
+      <a href="https://www.instagram.com/cclin_realty" target="_blank" rel="noopener" class="social-link" aria-label="Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      </a>
+      <!-- Facebook -->
+      <a href="https://www.facebook.com/cclin.realty" target="_blank" rel="noopener" class="social-link" aria-label="Facebook" title="Facebook">
+        <svg viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+      </a>
+      <!-- YouTube -->
+      <a href="https://www.youtube.com/@cclin_realty" target="_blank" rel="noopener" class="social-link" aria-label="YouTube" title="YouTube">
+        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      </a>
+      <!-- 方格子 Vocus 專欄 -->
+      <a href="https://vocus.cc/salon/cclin_realty" target="_blank" rel="noopener" class="social-link" aria-label="方格子房產稅務專欄" title="方格子房產稅務專欄">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      </a>
     </div>
 
-    <!-- 1. 預設收合的試算小工具 -->
-    <button type="button" class="accordion-btn" id="tool-toggle" onclick="toggleTools()">
-      <span>🧮 房產實用試算工具（點此展開）</span>
+    <!-- 聯絡方式與物件總覽按鈕 -->
+    <div class="contact-group">
+      <a href="https://ekls9521436.github.io/call/" class="outline-btn">
+        <span class="icon-badge icon-phone">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+        </span>
+        0968-783-477
+      </a>
+
+      <a href="https://line.me/ti/p/%40745lpuie" target="_blank" rel="noopener" class="outline-btn">
+        <span class="icon-badge icon-line">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+        </span>
+        LINE 即時回覆
+      </a>
+
+      <a href="https://e68.hbhousing.com.tw/index.php?page=1&broker=A813A068#House_List" target="_blank" rel="noopener" class="outline-btn">
+        <span class="icon-badge icon-house">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V20h7"/>
+            <circle cx="16.5" cy="16.5" r="3.5"/>
+            <path d="M19 19l2.5 2.5"/>
+          </svg>
+        </span>
+        Go找房｜物件總覽
+      </a>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 1. 預設收合的便捷小工具 -->
+    <button type="button" class="tools-accordion-btn" id="tools-toggle-btn" onclick="toggleTools()">
+      <span class="tools-accordion-left">
+        <span>🧮 便捷小工具</span>
+        <span class="tools-accordion-sub">（房貸／租金扣繳試算）</span>
+      </span>
       <span class="accordion-arrow">▼</span>
     </button>
-    <div class="tools-panel" id="tools-panel">
-      <a href="javascript:void(0)" class="tool-item">
-        <div>💰 房貸月付金即時試算表</div>
-        <span>試算 →</span>
+
+    <div class="tool-group" id="tool-group">
+      <a href="https://ekls9521436.github.io/rent-tax/" class="solid-btn">
+        <span class="btn-title">租金扣繳與稅金計算機</span>
+        <span class="btn-sub">便捷小工具</span>
       </a>
-      <a href="javascript:void(0)" class="tool-item">
-        <div>🧾 租金扣繳與稅金計算機</div>
-        <span>試算 →</span>
+
+      <a href="https://ekls9521436.github.io/loan/" class="solid-btn">
+        <span class="btn-title">房貸月付金即時試算表</span>
+        <span class="btn-sub">便捷小工具</span>
       </a>
     </div>
 
-    <!-- 2. 自動更新的最新動態區塊 -->
-    <div class="feed-section">
+    <!-- 2. 自動更新的最新動態（方格子 + YouTube 混排前 3 則） -->
+    <div class="feed-section" id="feed-section">
       <div class="feed-header">
-        <h3>📌 最新市場觀點與影音</h3>
-        <span>按時間自動排序</span>
+        <h2>📌 最新市場觀點與影音</h2>
+        <span class="feed-hint">自動同步更新</span>
       </div>
-
-      <div class="feed-list compact" id="feed-list">
-        <!-- 模擬 1：直向 Shorts (9:16 測試圖) -->
-        <div class="feed-card">
-          <div class="thumb-box">
-            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='640' viewBox='0 0 360 640'><rect width='360' height='640' fill='%231b3b2b'/><rect x='20' y='180' width='320' height='280' rx='16' fill='%23006837' stroke='%2373ae43' stroke-width='4'/><text x='180' y='300' font-family='sans-serif' font-size='28' font-weight='bold' fill='white' text-anchor='middle'>直向 Shorts 9:16</text><text x='180' y='345' font-family='sans-serif' font-size='20' fill='%23bfe0cc' text-anchor='middle'>自動置中裁切不變形</text></svg>" alt="Shorts">
-          </div>
-          <div class="card-body">
-            <div class="meta-row">
-              <span class="badge yt">YouTube</span>
-              <span class="ratio-tag">原圖 9:16 直式</span>
-              <span class="date-text">12/02</span>
-            </div>
-            <div class="card-title">合江街老公寓屋主看過來！最新稅制調整一次看懂省多少</div>
-          </div>
-        </div>
-
-        <!-- 模擬 2：方格子正方形封面 (1:1 測試圖) -->
-        <div class="feed-card">
-          <div class="thumb-box">
-            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500' viewBox='0 0 500 500'><rect width='500' height='500' fill='%232e5942'/><circle cx='250' cy='250' r='160' fill='%2373ae43' opacity='0.3'/><text x='250' y='240' font-family='sans-serif' font-size='32' font-weight='bold' fill='white' text-anchor='middle'>方格子封面 1:1</text><text x='250' y='285' font-family='sans-serif' font-size='22' fill='%23e4f2ea' text-anchor='middle'>正方形圖自動填滿</text></svg>" alt="Vocus">
-          </div>
-          <div class="card-body">
-            <div class="meta-row">
-              <span class="badge vocus">方格子專欄</span>
-              <span class="ratio-tag">原圖 1:1 方形</span>
-              <span class="date-text">12/01</span>
-            </div>
-            <div class="card-title">2027 遺贈稅免稅額調升！簽約日與登記日該怎麼算才不吃虧？</div>
-          </div>
-        </div>
-
-        <!-- 模擬 3：YouTube 橫向影片 (16:9 測試圖) -->
-        <div class="feed-card">
-          <div class="thumb-box">
-            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'><rect width='640' height='360' fill='%23163022'/><rect x='40' y='40' width='560' height='280' rx='14' fill='%23006837'/><text x='320' y='170' font-family='sans-serif' font-size='32' font-weight='bold' fill='white' text-anchor='middle'>橫向影片 16:9</text><text x='320' y='215' font-family='sans-serif' font-size='22' fill='%23bfe0cc' text-anchor='middle'>標準寬螢幕封面</text></svg>" alt="YT 16:9">
-          </div>
-          <div class="card-body">
-            <div class="meta-row">
-              <span class="badge yt">YouTube</span>
-              <span class="ratio-tag">原圖 16:9 橫式</span>
-              <span class="date-text">11/28</span>
-            </div>
-            <div class="card-title">台北中山區龍江路生活圈實價行情解析，買賣雙方怎麼抓合理價？</div>
-          </div>
-        </div>
+      <div class="feed-list" id="feed-list">
+        <div class="feed-loading">正在載入最新文章與影音...</div>
       </div>
+    </div>
+
+    <div class="footer">
+      林佳麒 C.C.LIN (CCLIN)｜(108)登字第352811號<br>
+      住商不動產 建國民生加盟店 / 豐陞不動產仲介經紀有限公司<br>
+      台北市中山區建國北路二段107號
     </div>
   </div>
 
+  <div class="toast" id="toast">已複製名片網址，可直接貼上分享！</div>
+
   <script>
+    function sharePage() {
+      var url = window.location.href;
+      if (navigator.share) {
+        navigator.share({
+          title: '林佳麒 C.C.LIN (CCLIN)｜Go找房｜北市中山區房仲',
+          text: '深耕台北市中山區，陪你從看屋、算行情到談個好價格。中山區買賣交給小C，讓成家這件事變簡單。',
+          url: url
+        }).catch(function(){});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function() {
+          var t = document.getElementById('toast');
+          t.classList.add('show');
+          setTimeout(function() { t.classList.remove('show'); }, 2500);
+        });
+      }
+    }
+
     function toggleTools() {
-      var btn = document.getElementById('tool-toggle');
-      var panel = document.getElementById('tools-panel');
+      var btn = document.getElementById('tools-toggle-btn');
+      var panel = document.getElementById('tool-group');
       btn.classList.toggle('open');
       panel.classList.toggle('open');
     }
 
-    function setLayout(type) {
-      var list = document.getElementById('feed-list');
-      list.className = 'feed-list ' + type;
-      document.getElementById('btn-compact').className = type === 'compact' ? 'mode-btn active' : 'mode-btn';
-      document.getElementById('btn-large').className = type === 'large' ? 'mode-btn active' : 'mode-btn';
-    }
-  </script>
-</body>
-</html>
+    // 預設品牌封面圖（當文章沒有附圖時自動補上）
+    var FALLBACK_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'>" +
+      "<rect width='320' height='240' fill='#006837'/>" +
+      "<circle cx='280' cy='40' r='70' fill='#73ae43' opacity='0.25'/>" +
+      "<text x='160' y='112' font-family=
