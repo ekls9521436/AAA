@@ -463,7 +463,7 @@
         html +=
           '<a href="' + it.link + '" target="_blank" rel="noopener" class="feed-card">' +
             '<div class="feed-thumb">' +
-              '<img src="' + it.thumb + '" alt="' + it.title.replace(/"/g, '&quot;') + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + FALLBACK_THUMB + '\';">' +
+              '<img src="' + it.thumb + '" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + FALLBACK_THUMB + '\';">' +
             '</div>' +
             '<div class="feed-body">' +
               '<div class="feed-meta">' +
