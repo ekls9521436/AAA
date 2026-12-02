@@ -518,14 +518,14 @@
       </div>
     </details>
 
-    <!-- 自動更新的最新影音與專欄 -->
+    <!-- 雙平台全自動最新動態（方格子 + YouTube 按時間最新混排前 3 則） -->
     <div class="feed-section" id="feed-section">
       <div class="feed-header">
         <h2>📌 最新市場觀點與影音</h2>
-        <span class="feed-hint">YouTube 自動同步</span>
+        <span class="feed-hint">全平台同步更新</span>
       </div>
       <div class="feed-list" id="feed-list">
-        <div class="feed-loading">正在載入最新影音與文章...</div>
+        <div class="feed-loading">正在同步最新文章與影音...</div>
       </div>
     </div>
 
@@ -586,39 +586,32 @@
       return FALLBACK_THUMB;
     }
 
-    function renderFeeds(ytItems) {
+    function renderFeeds(items) {
       var listEl = document.getElementById('feed-list');
-      var cards = [];
-
-      // 1. 加入最新抓到的 YouTube 影片（最多 3 支）
-      if (ytItems && ytItems.length > 0) {
-        for (var i = 0; i < Math.min(3, ytItems.length); i++) {
-          cards.push(ytItems[i]);
-        }
-      } else {
-        cards.push({
-          source: 'yt',
-          badge: 'YouTube',
-          title: 'Go找房｜林佳麒 C.C.LIN 帶看與買賣攻略頻道',
-          link: 'https://www.youtube.com/@cclin_realty',
-          date: '影音頻道',
-          thumb: FALLBACK_THUMB
-        });
+      if (!items || items.length === 0) {
+        items = [
+          {
+            source: 'vocus',
+            badge: '方格子專欄',
+            title: '台北市中山區實價行情與不動產稅務解析專欄 →',
+            link: 'https://vocus.cc/salon/cclin_realty',
+            date: '精選文章',
+            thumb: FALLBACK_THUMB
+          },
+          {
+            source: 'yt',
+            badge: 'YouTube',
+            title: 'Go找房｜林佳麒 C.C.LIN 帶看與買賣攻略頻道 →',
+            link: 'https://www.youtube.com/@cclin_realty',
+            date: '影音頻道',
+            thumb: FALLBACK_THUMB
+          }
+        ];
       }
 
-      // 2. 固定附上「方格子房產稅務專欄」精選入口卡片
-      cards.push({
-        source: 'vocus',
-        badge: '方格子專欄',
-        title: '台北市中山區實價行情與不動產稅務解析專欄 →',
-        link: 'https://vocus.cc/salon/cclin_realty',
-        date: '深度文章',
-        thumb: FALLBACK_THUMB
-      });
-
       var html = '';
-      for (var j = 0; j < cards.length; j++) {
-        var it = cards[j];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
         html +=
           '<a href="' + it.link + '" target="_blank" rel="noopener" class="feed-card">' +
             '<div class="feed-thumb">' +
@@ -644,30 +637,62 @@
     }
 
     function loadLatestFeeds() {
+      // 1. 抓取 YouTube 頻道 (UCfksNT92F2eIHlO9TDTorvg) 最新影片
       var ytRss = encodeURIComponent('https://www.youtube.com/feeds/videos.xml?channel_id=UCfksNT92F2eIHlO9TDTorvg');
-      var apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + ytRss;
+      var ytApiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + ytRss;
 
-      fetchWithTimeout(apiUrl, 6000)
+      var fetchYt = fetchWithTimeout(ytApiUrl, 6000)
         .then(function(data) {
-          if (data.status !== 'ok' || !data.items) {
-            renderFeeds([]);
-            return;
-          }
-          var ytList = data.items.slice(0, 3).map(function(item) {
+          if (data.status !== 'ok' || !data.items) return [];
+          return data.items.slice(0, 3).map(function(item) {
             return {
               source: 'yt',
               badge: 'YouTube',
-              title: item.title,
+              title: item.title.trim(),
               link: item.link,
+              pubTime: new Date(item.pubDate).getTime() || 0,
               date: formatDateStr(item.pubDate),
               thumb: extractYtThumb(item)
             };
           });
-          renderFeeds(ytList);
         })
-        .catch(function() {
-          renderFeeds([]);
+        .catch(function() { return []; });
+
+      // 2. 抓取方格子沙龍 (salonId: 6a66e7fd97fd68a4a55669f4) 最新文章 API
+      var vocusTarget = encodeURIComponent('https://vocus.cc/api/contents?num=4&page=1&salonId=6a66e7fd97fd68a4a55669f4');
+      var vocusProxyUrl = 'https://api.allorigins.win/get?url=' + vocusTarget;
+
+      var fetchVocus = fetchWithTimeout(vocusProxyUrl, 6000)
+        .then(function(wrapper) {
+          if (!wrapper || !wrapper.contents) return [];
+          var parsed = JSON.parse(wrapper.contents);
+          var list = parsed.contents || [];
+          return list.slice(0, 3).map(function(item) {
+            var art = item.article || item;
+            var cid = item.contentId || art._id;
+            var pubStr = item.publishAt || art.lastPublishAt || '';
+            var thumbUrl = (art.thumbnailUrl && art.thumbnailUrl.indexOf('http') === 0) ? art.thumbnailUrl : FALLBACK_THUMB;
+            return {
+              source: 'vocus',
+              badge: '方格子專欄',
+              title: (item.title || art.title || '').trim(),
+              link: 'https://vocus.cc/article/' + cid,
+              pubTime: new Date(pubStr).getTime() || 0,
+              date: formatDateStr(pubStr),
+              thumb: thumbUrl
+            };
+          });
+        })
+        .catch(function() { return []; });
+
+      // 3. 合併兩邊資料，依發佈時間由新到舊排序，取最新前 3 則
+      Promise.all([fetchVocus, fetchYt]).then(function(results) {
+        var combined = results[0].concat(results[1]);
+        combined.sort(function(a, b) {
+          return b.pubTime - a.pubTime;
         });
+        renderFeeds(combined.slice(0, 3));
+      });
     }
 
     loadLatestFeeds();
