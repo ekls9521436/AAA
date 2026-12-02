@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>房貸月付金即時試算表｜林佳麒 C.C.LIN｜住商不動產</title>
-  <link rel="canonical" href="https://ekls9521436.github.io/loan/">
+  <title>租金扣繳與稅金計算機｜林佳麒 C.C.LIN｜住商不動產</title>
+  <link rel="canonical" href="https://ekls9521436.github.io/rent-tax/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23006837'/><text x='50' y='65' font-family='sans-serif' font-size='44' font-weight='bold' fill='white' text-anchor='middle'>CC</text></svg>">
-  <meta name="description" content="台北市中山區房仲林佳麒 C.C.LIN（小C）提供的免費房貸試算工具，支援本息平均攤還、本金平均攤還、寬限期與各期本息明細試算。">
+  <meta name="description" content="台北市中山區房仲林佳麒 C.C.LIN（小C）提供的免費租金扣繳與稅金計算機，支援公司租賃代扣所得稅 10%/20%、二代健保 2.11%、含稅未稅反推與公益出租人綜所稅試算。">
 
   <!-- Open Graph 社群分享預覽設定（LINE / Facebook） -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="林佳麒 C.C.LIN｜住商不動產">
-  <meta property="og:title" content="房貸月付金即時試算表（含寬限期與各期明細）｜小C">
-  <meta property="og:description" content="買房前先算清月付金與自備款！支援本息平均、本金平均、寬限期與各期還款明細即時試算。">
-  <meta property="og:url" content="https://ekls9521436.github.io/loan/">
+  <meta property="og:title" content="租金扣繳與稅金計算機（含二代健保與公益出租人試算）｜小C">
+  <meta property="og:description" content="房東與企業租賃必備！一鍵算清 10% 租賃扣繳、2.11% 二代健保、含稅/未稅實拿反推及年度綜所稅差額。">
+  <meta property="og:url" content="https://ekls9521436.github.io/rent-tax/">
   <meta property="og:image" content="https://ekls9521436.github.io/avatar.jpg">
 
   <style>
@@ -29,6 +29,7 @@
     * {
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
     body {
       margin: 0;
@@ -39,7 +40,7 @@
       justify-content: center;
       min-height: 100vh;
     }
-    .container {
+    .box {
       width: 100%;
       max-width: 460px;
       background: var(--card);
@@ -48,22 +49,58 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
       height: fit-content;
     }
-    .header {
+    .hd {
       text-align: center;
       border-bottom: 1px solid var(--border);
       padding-bottom: 14px;
       margin-bottom: 16px;
     }
-    .header h1 {
+    .hd h1 {
       margin: 0 0 4px;
       font-size: 20px;
       font-weight: 800;
       color: var(--primary);
     }
-    .header p {
+    .hd p {
       margin: 0;
       font-size: 12.5px;
       color: var(--muted);
+    }
+    .top-rent {
+      background: #f4f9f6;
+      border: 1.5px solid #cce3d5;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .top-rent label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 6px;
+    }
+    .top-rent input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1.5px solid #b8d8c5;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .top-rent input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .field-note {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
     }
     .tabs {
       display: grid;
@@ -71,53 +108,45 @@
       background: #eaf1ec;
       padding: 4px;
       border-radius: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .tab {
       text-align: center;
-      padding: 8px;
-      font-size: 14px;
+      padding: 9px 4px;
+      font-size: 13.5px;
       font-weight: 700;
       border-radius: 8px;
       cursor: pointer;
       color: var(--muted);
+      user-select: none;
       transition: all 0.2s;
     }
-    .tab.active {
+    .tab.on {
       background: var(--primary);
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(0, 104, 55, 0.2);
     }
-    .form-group {
-      margin-bottom: 14px;
-      min-width: 0;
+    .fg {
+      margin-bottom: 12px;
     }
     label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: block;
       font-size: 13.5px;
       font-weight: 700;
       margin-bottom: 6px;
       color: #333;
     }
-    label span {
-      color: var(--primary);
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-    input, select {
+    select {
       width: 100%;
       padding: 10px 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: #111;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       background: #fafcfb;
-      transition: border-color 0.2s, background 0.2s;
     }
-    input:focus, select:focus {
+    select:focus {
       outline: none;
       border-color: var(--primary);
       background: #ffffff;
@@ -125,147 +154,142 @@
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
-    .preset-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
+    .lt-list {
+      display: grid;
+      gap: 7px;
     }
-    .preset-btn {
-      flex: 1;
-      padding: 7px 4px;
-      font-size: 12px;
+    .lt-item {
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fafcfb;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .lt-item.on {
+      border-color: var(--primary);
+      background: #eef5f1;
+    }
+    .lt-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .lt-item.on .lt-title {
+      color: var(--primary);
+    }
+    .lt-sub {
+      font-size: 11.5px;
+      color: #777;
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+    .rg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ri {
+      text-align: center;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fafcfb;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .ri.on {
+      border-color: var(--primary);
       background: #eef5f1;
       color: var(--primary);
-      border: 1px solid #cce3d5;
-      border-radius: 7px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s;
     }
-    .preset-btn:hover {
-      background: #dfeee6;
-    }
-    .rate-note {
-      font-size: 11px;
-      color: #888;
-      text-align: right;
-      margin-top: 6px;
-    }
-    .result-box {
+    .res {
       background: #f0f7f3;
       border: 1.5px solid #cce3d5;
       border-radius: 14px;
-      padding: 16px;
-      margin-top: 16px;
+      padding: 15px;
+      margin-top: 14px;
     }
-    .result-main {
+    .rm {
       text-align: center;
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px dashed #b9d6c4;
     }
-    .result-main .title {
+    .rm .ti {
       font-size: 13px;
       color: var(--muted);
       font-weight: 600;
     }
-    .result-main .amount {
-      font-size: 30px;
+    .rm .am {
+      font-size: 28px;
       font-weight: 800;
       color: var(--primary);
       margin: 4px 0;
-      letter-spacing: 0.5px;
     }
-    .result-details {
-      margin-top: 12px;
-      font-size: 13.5px;
+    .rd {
+      margin-top: 10px;
+      font-size: 13px;
       display: grid;
       gap: 7px;
     }
-    .detail-row {
+    .dr {
       display: flex;
       justify-content: space-between;
     }
-    .detail-row span:first-child {
+    .dr span:first-child {
       color: #444;
     }
-    .detail-row span:last-child {
+    .dr span:last-child {
       font-weight: 700;
       color: #111;
     }
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
+    .hl {
+      border-top: 1px dashed #b9d6c4;
+      padding-top: 7px;
+      font-size: 14px;
     }
-    .sub-action-btn {
-      padding: 10px 8px;
+    .hl span:first-child, .hl span:last-child {
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .tip {
+      margin-top: 10px;
+      padding: 9px 10px;
+      background: #ffffff;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #333;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+    }
+    .copy-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
       background: #ffffff;
       color: var(--primary);
       border: 1.5px solid #8fc174;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.2s;
     }
-    .sub-action-btn:hover {
+    .copy-btn:hover {
       background: #f4faf1;
     }
-    .schedule-wrap {
-      display: none;
-      margin-top: 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .schedule-scroll {
-      max-height: 280px;
-      overflow-y: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      text-align: right;
-    }
-    th {
-      position: sticky;
-      top: 0;
-      background: #eef5f1;
-      color: var(--primary);
-      padding: 8px 6px;
-      font-weight: 700;
-      border-bottom: 1px solid var(--border);
-    }
-    th:first-child, td:first-child {
-      text-align: center;
-    }
-    td {
-      padding: 7px 6px;
-      border-bottom: 1px solid #f0f0f0;
-    }
-    tr:nth-child(even) {
-      background: #fafcfb;
-    }
-    .more-btn {
-      width: 100%;
-      padding: 9px;
-      background: #f4f7f5;
-      border: none;
-      border-top: 1px solid var(--border);
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .cta-btn {
+    .btn {
       display: block;
       width: 100%;
       text-align: center;
-      margin-top: 16px;
+      margin-top: 14px;
       padding: 13px;
       background: var(--primary);
       color: #ffffff;
@@ -277,23 +301,23 @@
       box-shadow: 0 4px 12px rgba(0, 104, 55, 0.2);
       transition: background 0.2s, transform 0.15s;
     }
-    .cta-btn:hover {
+    .btn:hover {
       background: #00522b;
       transform: translateY(-1px);
     }
-    .cta-sub {
+    .btn-sub {
       display: block;
       font-size: 12.5px;
       font-weight: 500;
       opacity: 0.92;
       margin-top: 2px;
     }
-    .footer {
+    .nt {
       text-align: center;
       font-size: 11px;
       color: #888;
-      margin-top: 16px;
-      line-height: 1.6;
+      margin-top: 12px;
+      line-height: 1.55;
     }
     .toast {
       position: fixed;
@@ -355,11 +379,11 @@
       },
       {
         "@type": "WebApplication",
-        "name": "房貸月付金即時試算表",
-        "url": "https://ekls9521436.github.io/loan/",
+        "name": "租金扣繳與稅金計算機",
+        "url": "https://ekls9521436.github.io/rent-tax/",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "All",
-        "description": "提供本息平均攤還、本金平均攤還、寬限期與各期本息明細表之免費房貸月付金試算工具。",
+        "description": "提供公司租賃扣繳所得稅、二代健保補充保費、含稅/未稅實拿反推及房東年度綜所稅與公益出租人節稅差額試算。",
         "author": {
           "@id": "https://ekls9521436.github.io/#agent"
         }
@@ -369,108 +393,121 @@
   </script>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>房貸月付金即時試算表</h1>
-      <p>自備款、寬限期與各期本息一鍵算清</p>
+  <div class="box">
+    <div class="hd">
+      <h1>租金扣繳與稅金計算機</h1>
+      <p>租賃扣繳、二代健保與房東綜所稅一鍵算清</p>
+    </div>
+
+    <div class="top-rent">
+      <label id="rent-label">單次給付租金金額 (元)</label>
+      <input type="text" inputmode="numeric" id="rent" value="0" oninput="handleRentInput(this)" onfocus="this.select()">
+      <div class="field-note" id="rent-note">※ 扣繳與二代健保依「單次給付金額」；季付或半年付請輸入單次給付金額</div>
     </div>
 
     <div class="tabs">
-      <div class="tab active" id="tab-pi" onclick="setMode('pi')">本息平均攤還</div>
-      <div class="tab" id="tab-p" onclick="setMode('p')">本金平均攤還</div>
+      <div class="tab on" id="n1" onclick="sw(1)">公司租賃扣繳 (含/未稅)</div>
+      <div class="tab" id="n2" onclick="sw(2)">房東年度綜所稅試算</div>
     </div>
 
-    <div class="row">
-      <div class="form-group">
-        <label>房屋總價 (萬元)</label>
-        <input type="text" inputmode="numeric" id="price" value="1800" oninput="handleIntInput(this, 999999)" onfocus="this.select()">
-      </div>
-      <div class="form-group">
-        <label>貸款成數 (%)</label>
-        <input type="text" inputmode="decimal" id="ltv" value="70" oninput="handleDecInput(this, 100)" onfocus="this.select()">
-        <div class="preset-row">
-          <button type="button" class="preset-btn" onclick="setLtv(70)">7成</button>
-          <button type="button" class="preset-btn" onclick="setLtv(75)">7.5成</button>
-          <button type="button" class="preset-btn" onclick="setLtv(80)">8成</button>
+    <div id="p1">
+      <div class="fg">
+        <label>房東身分</label>
+        <div class="lt-list">
+          <div class="lt-item on" id="lt-local" onclick="slt('local')">
+            <div class="lt-title">本國個人房東（境內居住者）</div>
+            <div class="lt-sub">扣繳 10%（單次稅額逾 2,000 元）；二代健保 2.11%（單次達 20,000 元）</div>
+          </div>
+          <div class="lt-item" id="lt-foreign" onclick="slt('foreign')">
+            <div class="lt-title">非境內居住者（含外國籍非居住者）</div>
+            <div class="lt-sub">扣繳 20%，無 2,000 元免扣門檻；健保依實際投保身分判定</div>
+          </div>
+          <div class="lt-item" id="lt-corp" onclick="slt('corp')">
+            <div class="lt-title">法人／公司房東（依法開立統一發票）</div>
+            <div class="lt-sub">開立發票免扣繳所得稅與二代健保；營業稅另依發票約定確認</div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="row">
-      <div class="form-group">
-        <label>貸款年限</label>
-        <select id="years" onchange="calc()">
-          <option value="20">20 年 (240期)</option>
-          <option value="30" selected>30 年 (360期)</option>
-          <option value="40">40 年 (480期)</option>
-        </select>
+      <div class="rg">
+        <div class="ri on" id="o1" onclick="stm('inc')">● 租金已含稅</div>
+        <div class="ri" id="o2" onclick="stm('exc')">○ 租金未稅 (實拿)</div>
       </div>
-      <div class="form-group">
-        <label>寬限期</label>
-        <select id="grace" onchange="calc()">
-          <option value="0" selected>無寬限期</option>
-          <option value="1">1 年</option>
-          <option value="2">2 年</option>
-          <option value="3">3 年</option>
-          <option value="5">5 年</option>
-        </select>
-      </div>
-    </div>
 
-    <div class="form-group">
-      <label>年利率 (%) <span>可自由輸入或點選參考</span></label>
-      <input type="text" inputmode="decimal" id="rate" value="2.50" oninput="handleDecInput(this, 30)" onfocus="this.select()">
-      <div class="preset-row">
-        <button type="button" class="preset-btn" onclick="setRate('2.85')">一般/二房 2.85%</button>
-        <button type="button" class="preset-btn" onclick="setRate('2.50')">首購行情 2.50%</button>
-        <button type="button" class="preset-btn" onclick="setRate('1.775')">新青安 1.775%</button>
-      </div>
-      <div class="rate-note">※ 參考 2026 Q4 市場行情（實際利率依個人條件與銀行核貸為準）</div>
-    </div>
-
-    <div class="result-box">
-      <div class="result-main">
-        <div class="title" id="main-label">每月固定月付金（本息平均）</div>
-        <div class="amount" id="monthly-pay">$0 元</div>
-        <div class="title" id="grace-info" style="color:#006837; font-weight:700;"></div>
-      </div>
-      <div class="result-details">
-        <div class="detail-row"><span>自備款金額：</span><span id="down-pay">0 萬元</span></div>
-        <div class="detail-row"><span>貸款總金額：</span><span id="loan-amt">0 萬元</span></div>
-        <div class="detail-row"><span>預估總利息支出：</span><span id="total-interest">0.0 萬元</span></div>
+      <div class="res">
+        <div class="rm">
+          <div class="ti" id="wt1">房東實際實拿淨額</div>
+          <div class="am" id="wa1">$0 元</div>
+        </div>
+        <div class="rd">
+          <div class="dr"><span>單次給付總額：</span><span id="wg">$0 元</span></div>
+          <div class="dr"><span id="wtl">代扣所得稅 (10%)：</span><span id="wt">$0 元</span></div>
+          <div class="dr"><span>代扣二代健保 (2.11%)：</span><span id="wn">$0 元</span></div>
+          <div class="dr hl"><span>租扣＋二代健保總金額：</span><span id="wd">$0 元</span></div>
+          <div class="dr hl"><span>房東實際實拿淨額：</span><span id="wnet">$0 元</span></div>
+        </div>
+        <div class="tip" id="wdead" style="color:#b45309;font-weight:600;text-align:center">※ 本國個人房東：承租公司應於次月 10 日前繳納扣繳稅款書</div>
       </div>
     </div>
 
-    <div class="action-row">
-      <button type="button" class="sub-action-btn" id="toggle-btn" onclick="toggleSchedule()">📊 各期攤還明細 ▼</button>
-      <button type="button" class="sub-action-btn" onclick="copyResult()">📋 複製試算結果</button>
-    </div>
-
-    <div class="schedule-wrap" id="schedule-wrap">
-      <div class="schedule-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>期數</th>
-              <th>月付總額</th>
-              <th>償還本金</th>
-              <th>支付利息</th>
-              <th>剩餘本金(萬)</th>
-            </tr>
-          </thead>
-          <tbody id="schedule-body"></tbody>
-        </table>
+    <div id="p2" style="display:none">
+      <div class="tabs">
+        <div class="tab on" id="s1" onclick="sam('normal')">一般自然人出租</div>
+        <div class="tab" id="s2" onclick="sam('charity')">公益出租人 (1.5萬免稅)</div>
       </div>
-      <button type="button" class="more-btn" id="more-btn" onclick="showAllRows()">顯示全部期數 ▼</button>
+      <div class="row">
+        <div class="fg">
+          <label>預估適用邊際稅率</label>
+          <select id="art" onchange="ca()">
+            <option value="0.05">5% (59萬內)</option>
+            <option value="0.12" selected>12% (59~133萬)</option>
+            <option value="0.20">20% (133~266萬)</option>
+            <option value="0.30">30% (266~498萬)</option>
+            <option value="0.40">40% (498萬以上)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>全年出租月數</label>
+          <select id="am" onchange="ca()">
+            <option value="12" selected>12 個月 (全年)</option>
+            <option value="11">11 個月</option>
+            <option value="10">10 個月</option>
+            <option value="9">9 個月</option>
+            <option value="8">8 個月</option>
+            <option value="7">7 個月</option>
+            <option value="6">6 個月</option>
+            <option value="5">5 個月</option>
+            <option value="4">4 個月</option>
+            <option value="3">3 個月</option>
+            <option value="2">2 個月</option>
+            <option value="1">1 個月</option>
+          </select>
+        </div>
+      </div>
+      <div class="res">
+        <div class="rm">
+          <div class="ti">預估增加稅負 (依所選邊際稅率估算)</div>
+          <div class="am" id="atax">$0 元</div>
+        </div>
+        <div class="rd">
+          <div class="dr"><span>全年總租金收入：</span><span id="ag">$0 元</span></div>
+          <div class="dr"><span>全年免稅額合計：</span><span id="ae">$0 元</span></div>
+          <div class="dr"><span>必要費用扣除 (43%)：</span><span id="ax">$0 元</span></div>
+          <div class="dr hl"><span>實際併入所得淨額：</span><span id="an">$0 元</span></div>
+        </div>
+        <div class="tip" id="atip"></div>
+      </div>
     </div>
 
-    <a href="https://ekls9521436.github.io/" class="cta-btn">
+    <button type="button" class="copy-btn" onclick="copyResult()">📋 複製試算結果（方便傳 LINE 核對）</button>
+
+    <a href="https://ekls9521436.github.io/" class="btn">
       林佳麒 C.C.LIN（小C）｜住商不動產
-      <span class="cta-sub">想評估銀行鑑價與可貸成數？點此聯繫諮詢 →</span>
+      <span class="btn-sub">有租賃稅務、資產活化或買賣規劃？點此諮詢 →</span>
     </a>
 
-    <div class="footer">
-      ※ 試算結果僅供參考，實際核貸成數與利率依各銀行審核為準<br>
+    <div class="nt">
+      ※ 本工具供快速試算參考（年度稅負為依所選邊際稅率估算，非完整累進級距試算）；正式申報依最新稅法、健保規定及契約為準<br>
       林佳麒 C.C.LIN｜(108)登字第352811號｜住商不動產 建國民生加盟店
     </div>
   </div>
@@ -478,190 +515,220 @@
   <div class="toast" id="toast">已複製試算結果，可直接貼上分享！</div>
 
   <script>
-    var mode = 'pi';
-    var scheduleData = [];
-    var showAll = false;
-    var latestSummary = '';
+    var lt = 'local', tm = 'inc', am = 'normal', activeTab = 1;
+    var summaryTab1 = '', summaryTab2 = '';
 
-    function handleIntInput(el, maxVal) {
+    function handleRentInput(el) {
       var v = el.value.replace(/[^0-9]/g, '');
       if (v === '') {
         v = '0';
       } else if (v.length > 1) {
         v = v.replace(/^0+/, '') || '0';
       }
-      if (maxVal && parseInt(v, 10) > maxVal) {
-        v = String(maxVal);
-      }
       el.value = v;
-      calc();
+      calcAll();
     }
 
-    function handleDecInput(el, maxVal) {
-      var v = el.value.replace(/[^0-9.]/g, '');
-      var parts = v.split('.');
-      if (parts.length > 2) {
-        v = parts[0] + '.' + parts.slice(1).join('');
-      }
-      if (v === '') {
-        v = '0';
-      } else if (v === '.') {
-        v = '0.';
-      } else if (v.length > 1 && v[0] === '0' && v[1] !== '.') {
-        v = v.replace(/^0+/, '') || '0';
-      }
-      if (maxVal && parseFloat(v) > maxVal) {
-        v = String(maxVal);
-      }
-      el.value = v;
-      calc();
-    }
-
-    function setMode(m) {
-      mode = m;
-      document.getElementById('tab-pi').className = m === 'pi' ? 'tab active' : 'tab';
-      document.getElementById('tab-p').className = m === 'p' ? 'tab active' : 'tab';
-      calc();
-    }
-
-    function setLtv(val) {
-      document.getElementById('ltv').value = val;
-      calc();
-    }
-
-    function setRate(val) {
-      document.getElementById('rate').value = val;
-      calc();
-    }
-
-    function toggleSchedule() {
-      var wrap = document.getElementById('schedule-wrap');
-      var btn = document.getElementById('toggle-btn');
-      if (wrap.style.display === 'block') {
-        wrap.style.display = 'none';
-        btn.innerText = '📊 各期攤還明細 ▼';
+    function updateInputLabel() {
+      var lbl = document.getElementById('rent-label');
+      var note = document.getElementById('rent-note');
+      if (activeTab === 1) {
+        lbl.innerText = '單次給付租金金額 (元)';
+        note.innerHTML = '※ 扣繳與二代健保依「單次給付金額」；季付或半年付請輸入單次給付金額';
       } else {
-        wrap.style.display = 'block';
-        btn.innerText = '📊 收合攤還明細 ▲';
+        lbl.innerText = '每月租金金額 (元)';
+        note.innerHTML = '※ 年度試算假設每月給付一次，且所選出租月份均符合對應出租型態與資格';
       }
     }
 
-    function showAllRows() {
-      showAll = true;
-      renderTable();
+    function sw(n) {
+      activeTab = n;
+      document.getElementById('p1').style.display = n == 1 ? 'block' : 'none';
+      document.getElementById('p2').style.display = n == 2 ? 'block' : 'none';
+      document.getElementById('n1').className = n == 1 ? 'tab on' : 'tab';
+      document.getElementById('n2').className = n == 2 ? 'tab on' : 'tab';
+      updateInputLabel();
     }
 
-    function renderTable() {
-      var tbody = document.getElementById('schedule-body');
-      var limit = showAll ? scheduleData.length : Math.min(24, scheduleData.length);
-      var html = '';
-      for (var i = 0; i < limit; i++) {
-        var row = scheduleData[i];
-        html += '<tr>' +
-          '<td>第' + row.m + '期</td>' +
-          '<td>' + Math.round(row.pay).toLocaleString('zh-TW') + '</td>' +
-          '<td>' + Math.round(row.prin).toLocaleString('zh-TW') + '</td>' +
-          '<td>' + Math.round(row.intr).toLocaleString('zh-TW') + '</td>' +
-          '<td>' + (row.rem / 10000).toFixed(1) + '</td>' +
-        '</tr>';
-      }
-      tbody.innerHTML = html;
-      var moreBtn = document.getElementById('more-btn');
-      moreBtn.style.display = (showAll || scheduleData.length <= 24) ? 'none' : 'block';
-      if (!showAll && scheduleData.length > 24) {
-        moreBtn.innerText = '目前顯示前 24 期，點擊展開全部 ' + scheduleData.length + ' 期 ▼';
-      }
+    function slt(v) {
+      lt = v;
+      document.getElementById('lt-local').className = v == 'local' ? 'lt-item on' : 'lt-item';
+      document.getElementById('lt-foreign').className = v == 'foreign' ? 'lt-item on' : 'lt-item';
+      document.getElementById('lt-corp').className = v == 'corp' ? 'lt-item on' : 'lt-item';
+      cw();
     }
 
-    function calc() {
-      var price = parseFloat(document.getElementById('price').value) || 0;
-      var ltv = parseFloat(document.getElementById('ltv').value) || 0;
-      var years = parseInt(document.getElementById('years').value, 10) || 30;
-      var grace = parseInt(document.getElementById('grace').value, 10) || 0;
-      var rate = parseFloat(document.getElementById('rate').value) || 0;
+    function sam(m) {
+      am = m;
+      document.getElementById('s1').className = m == 'normal' ? 'tab on' : 'tab';
+      document.getElementById('s2').className = m == 'charity' ? 'tab on' : 'tab';
+      ca();
+    }
 
-      var loanWan = price * (ltv / 100);
-      var downWan = price - loanWan;
-      var loanYuan = loanWan * 10000;
-      var r = (rate / 100) / 12;
-      var totalMonths = years * 12;
-      var graceMonths = Math.min(grace * 12, totalMonths - 12);
-      var payMonths = totalMonths - graceMonths;
+    function stm(m) {
+      tm = m;
+      document.getElementById('o1').className = m == 'inc' ? 'ri on' : 'ri';
+      document.getElementById('o1').innerText = m == 'inc' ? '● 租金已含稅' : '○ 租金已含稅';
+      document.getElementById('o2').className = m == 'exc' ? 'ri on' : 'ri';
+      document.getElementById('o2').innerText = m == 'exc' ? '● 租金未稅 (實拿)' : '○ 租金未稅 (實拿)';
+      cw();
+    }
 
-      var graceMonthly = loanYuan * r;
-      var postMonthly = 0;
-      var fixedPrincipal = payMonths > 0 ? (loanYuan / payMonths) : 0;
+    function f(n) {
+      return '$' + Math.floor(n).toLocaleString('zh-TW') + ' 元';
+    }
 
-      if (mode === 'pi') {
-        document.getElementById('main-label').innerText = graceMonths > 0 ? '寬限期後每月固定月付金' : '每月固定月付金（本息平均）';
-        if (r === 0) {
-          postMonthly = loanYuan / payMonths;
+    function calcAll() {
+      cw();
+      ca();
+    }
+
+    function calcLocalFromGross(g) {
+      var rawTx = Math.floor(g * 0.1);
+      var tx = rawTx > 2000 ? rawTx : 0;
+      var nh = g >= 20000 ? Math.floor(g * 0.0211) : 0;
+      var nt = g - tx - nh;
+      return { g: g, tx: tx, nh: nh, nt: nt };
+    }
+
+    function solveLocalFromNet(targetNet) {
+      if (targetNet <= 0) {
+        return { g: 0, tx: 0, nh: 0, nt: 0 };
+      }
+      var lo = targetNet;
+      var hi = Math.max(targetNet, Math.ceil(targetNet / 0.8789) + 500);
+      while (calcLocalFromGross(hi).nt < targetNet) {
+        hi = hi * 2;
+      }
+      while (lo < hi) {
+        var mid = Math.floor((lo + hi) / 2);
+        if (calcLocalFromGross(mid).nt >= targetNet) {
+          hi = mid;
         } else {
-          var factor = Math.pow(1 + r, payMonths);
-          postMonthly = loanYuan * (r * factor) / (factor - 1);
+          lo = mid + 1;
+        }
+      }
+      return calcLocalFromGross(lo);
+    }
+
+    function solveForeignFromNet(targetNet) {
+      if (targetNet <= 0) {
+        return { g: 0, tx: 0, nh: 0, nt: 0 };
+      }
+      var g = Math.max(targetNet, Math.ceil(targetNet / 0.8));
+      var tx = Math.floor(g * 0.2);
+      while ((g - tx) < targetNet) {
+        g++;
+        tx = Math.floor(g * 0.2);
+      }
+      return { g: g, tx: tx, nh: 0, nt: g - tx };
+    }
+
+    function cw() {
+      var v = parseFloat(document.getElementById('rent').value) || 0;
+      var g = 0, tx = 0, nh = 0, nt = 0;
+      var ltName = '';
+
+      if (lt == 'corp') {
+        ltName = '法人／公司房東';
+        g = nt = v;
+        tx = 0;
+        nh = 0;
+        document.getElementById('wtl').innerText = '代扣所得稅 (0%)：';
+        document.getElementById('wdead').innerText = '※ 法人房東依法開立統一發票者免扣繳所得稅與二代健保；營業稅另依約定確認';
+      } else if (lt == 'foreign') {
+        ltName = '非境內居住者';
+        document.getElementById('wtl').innerText = '代扣所得稅 (20%)：';
+        document.getElementById('wdead').innerText = '※ 非境內居住者：給付日起 10 日內完成扣繳申報；健保依實際投保身分判定';
+        if (tm == 'inc') {
+          g = v;
+          tx = Math.floor(g * 0.2);
+          nt = g - tx;
+        } else {
+          var resFor = solveForeignFromNet(v);
+          g = resFor.g;
+          tx = resFor.tx;
+          nh = resFor.nh;
+          nt = resFor.nt;
         }
       } else {
-        document.getElementById('main-label').innerText = graceMonths > 0 ? '寬限期後首月月付金（逐月遞減）' : '首月最高月付金（本金平均）';
-        postMonthly = fixedPrincipal + (loanYuan * r);
-      }
-
-      scheduleData = [];
-      var rem = loanYuan;
-      var totalInterest = 0;
-      for (var m = 1; m <= totalMonths; m++) {
-        var intr = rem * r;
-        var prin = 0;
-        var pay = 0;
-        if (m <= graceMonths) {
-          prin = 0;
-          pay = intr;
-        } else if (mode === 'pi') {
-          pay = postMonthly;
-          prin = pay - intr;
-          if (prin > rem) { prin = rem; pay = prin + intr; }
+        ltName = '本國個人房東';
+        document.getElementById('wtl').innerText = '代扣所得稅 (10%)：';
+        document.getElementById('wdead').innerText = '※ 本國個人房東：承租公司應於次月 10 日前繳納扣繳稅款書（單次給付達2萬計收二代健保）';
+        if (tm == 'inc') {
+          var resInc = calcLocalFromGross(v);
+          g = resInc.g;
+          tx = resInc.tx;
+          nh = resInc.nh;
+          nt = resInc.nt;
         } else {
-          prin = fixedPrincipal;
-          if (prin > rem) { prin = rem; }
-          pay = prin + intr;
+          var resExc = solveLocalFromNet(v);
+          g = resExc.g;
+          tx = resExc.tx;
+          nh = resExc.nh;
+          nt = resExc.nt;
         }
-        rem = Math.max(0, rem - prin);
-        totalInterest += intr;
-        scheduleData.push({ m: m, pay: pay, prin: prin, intr: intr, rem: rem });
       }
 
-      var monthlyStr = '$' + Math.round(postMonthly).toLocaleString('zh-TW') + ' 元';
-      var downStr = Math.round(downWan).toLocaleString('zh-TW') + ' 萬元';
-      var loanStr = Math.round(loanWan).toLocaleString('zh-TW') + ' 萬元';
-      var interestStr = (totalInterest / 10000).toFixed(1) + ' 萬元';
+      document.getElementById('wt1').innerText = tm == 'inc' ? '房東實際實拿淨額' : '承租方需編列給付總額';
+      document.getElementById('wa1').innerText = f(tm == 'inc' ? nt : g);
+      document.getElementById('wg').innerText = f(g);
+      document.getElementById('wt').innerText = f(tx);
+      document.getElementById('wn').innerText = f(nh);
+      document.getElementById('wd').innerText = f(tx + nh);
+      document.getElementById('wnet').innerText = f(nt);
 
-      document.getElementById('monthly-pay').innerText = monthlyStr;
-      document.getElementById('grace-info').innerText = graceMonths > 0
-        ? ('前 ' + grace + ' 年寬限期每月僅繳利息：$' + Math.round(graceMonthly).toLocaleString('zh-TW') + ' 元')
-        : (mode === 'p' ? '每月固定攤還本金，利息逐月減少' : '');
-      document.getElementById('down-pay').innerText = downStr;
-      document.getElementById('loan-amt').innerText = loanStr;
-      document.getElementById('total-interest').innerText = interestStr;
+      var modeStr = tm == 'inc' ? '租金已含稅' : '租金未稅（實拿）';
+      summaryTab1 =
+        '【公司租賃扣繳試算｜林佳麒 C.C.LIN】\n' +
+        '• 條件：' + ltName + '｜' + modeStr + '\n' +
+        '• 單次給付總額：' + f(g) + '\n' +
+        '• 代扣所得稅：' + f(tx) + '｜二代健保：' + f(nh) + '\n' +
+        '• 房東實拿淨額：' + f(nt) + '\n' +
+        '• 試算工具：https://ekls9521436.github.io/rent-tax/';
+    }
 
-      var modeName = mode === 'pi' ? '本息平均攤還' : '本金平均攤還';
-      var graceText = graceMonths > 0 ? ('（寬限期 ' + grace + ' 年，期間月付 $' + Math.round(graceMonthly).toLocaleString('zh-TW') + ' 元）') : '';
-      latestSummary =
-        '【房貸試算結果｜林佳麒 C.C.LIN】\n' +
-        '• 房屋總價：' + price.toLocaleString('zh-TW') + ' 萬元（貸 ' + ltv + '%）\n' +
-        '• 自備款：' + downStr + '｜貸款：' + loanStr + '\n' +
-        '• 條件：' + years + ' 年期｜利率 ' + rate + '%｜' + modeName + '\n' +
-        '• 月付金：' + monthlyStr + graceText + '\n' +
-        '• 試算工具：https://ekls9521436.github.io/loan/';
+    function ca() {
+      var r = parseFloat(document.getElementById('art').value) || 0.12;
+      var rn = parseFloat(document.getElementById('rent').value) || 0;
+      var m = parseInt(document.getElementById('am').value) || 12;
+      var g = rn * m;
+      var ex = am == 'charity' ? Math.min(g, 15000 * m) : 0;
+      var ae = Math.max(0, g - ex);
+      var xp = ae * 0.43;
+      var nt = Math.max(0, ae - xp);
+      var tx = nt * r;
 
-      showAll = false;
-      renderTable();
+      document.getElementById('atax').innerText = f(tx);
+      document.getElementById('ag').innerText = f(g);
+      document.getElementById('ae').innerText = f(ex);
+      document.getElementById('ax').innerText = f(xp);
+      document.getElementById('an').innerText = f(nt);
+
+      var ce = Math.min(g, 15000 * m);
+      var ct = Math.max(0, (g - ce) * 0.57 * r);
+      var df = Math.max(0, tx - ct);
+      document.getElementById('atip').innerHTML = am == 'normal'
+        ? '💡 <b>節稅提示：</b>一般出租扣 43% 費用；若所選 ' + m + ' 個月均符合<b>公益出租人</b>資格，依所選稅率估算每年可省綜所稅約 <b>' + f(df) + '</b>，符合條件者另可依規定適用房屋稅及地價稅優惠。'
+        : '💡 <b>公益出租人優勢：</b>假設所選 ' + m + ' 個月均符合資格，每屋每月享 15,000 元免稅額，超過部分再扣 43% 必要費用；符合條件者另可依規定適用房屋稅及地價稅優惠。';
+
+      var typeStr = am == 'normal' ? '一般自然人出租' : '公益出租人（1.5萬免稅）';
+      var ratePct = Math.round(r * 100) + '%';
+      summaryTab2 =
+        '【房東年度綜所稅試算｜林佳麒 C.C.LIN】\n' +
+        '• 條件：' + typeStr + '｜月租 ' + f(rn) + ' × ' + m + ' 個月\n' +
+        '• 全年租金收入：' + f(g) + '｜併入所得淨額：' + f(nt) + '\n' +
+        '• 預估增加稅負（稅率 ' + ratePct + '）：' + f(tx) + '\n' +
+        '• 試算工具：https://ekls9521436.github.io/rent-tax/';
     }
 
     function copyResult() {
+      var text = activeTab === 1 ? summaryTab1 : summaryTab2;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(latestSummary).then(showToast);
+        navigator.clipboard.writeText(text).then(showToast);
       } else {
         var ta = document.createElement('textarea');
-        ta.value = latestSummary;
+        ta.value = text;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
@@ -676,8 +743,8 @@
       setTimeout(function () { t.classList.remove('show'); }, 2500);
     }
 
-    document.addEventListener('DOMContentLoaded', calc);
-    calc();
+    updateInputLabel();
+    calcAll();
   </script>
 </body>
 </html>
