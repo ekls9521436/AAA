@@ -591,4 +591,136 @@
       "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'>" +
       "<rect width='320' height='240' fill='#006837'/>" +
       "<circle cx='280' cy='40' r='70' fill='#73ae43' opacity='0.25'/>" +
-      "<text x='160' y='112' font-family=
+      "<text x='160' y='112' font-family='sans-serif' font-size='22' font-weight='bold' fill='white' text-anchor='middle'>Go找房｜林佳麒</text>" +
+      "<text x='160' y='144' font-family='sans-serif' font-size='14' fill='#cfe8d8' text-anchor='middle'>中山區行情與稅務觀點</text>" +
+      "</svg>"
+    );
+
+    function formatDateStr(dateStr) {
+      var d = new Date(dateStr);
+      if (isNaN(d.getTime())) return '';
+      var mm = String(d.getMonth() + 1).padStart(2, '0');
+      var dd = String(d.getDate()).padStart(2, '0');
+      return mm + '/' + dd;
+    }
+
+    function extractThumb(item, source) {
+      if (item.thumbnail && item.thumbnail.indexOf('http') === 0) {
+        return item.thumbnail;
+      }
+      if (item.enclosure && item.enclosure.link && item.enclosure.link.indexOf('http') === 0) {
+        return item.enclosure.link;
+      }
+      if (source === 'yt' && item.link) {
+        var match = item.link.match(/(?:v=|\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (match && match[1]) {
+          return 'https://i.ytimg.com/vi/' + match[1] + '/hqdefault.jpg';
+        }
+      }
+      if (item.description) {
+        var imgMatch = item.description.match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (imgMatch && imgMatch[1]) {
+          return imgMatch[1];
+        }
+      }
+      return FALLBACK_THUMB;
+    }
+
+    function renderFeeds(items) {
+      var listEl = document.getElementById('feed-list');
+      if (!items || items.length === 0) {
+        // 備援卡片：當外部介面暫時無法連線時顯示官方頻道入口
+        items = [
+          {
+            source: 'vocus',
+            badge: '方格子專欄',
+            title: '台北市中山區實價行情與不動產稅務解析專欄',
+            link: 'https://vocus.cc/salon/cclin_realty',
+            date: '精選',
+            thumb: FALLBACK_THUMB
+          },
+          {
+            source: 'yt',
+            badge: 'YouTube',
+            title: 'Go找房｜林佳麒 C.C.LIN 帶看與買賣攻略頻道',
+            link: 'https://www.youtube.com/@cclin_realty',
+            date: '影音',
+            thumb: FALLBACK_THUMB
+          }
+        ];
+      }
+
+      var html = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        html +=
+          '<a href="' + it.link + '" target="_blank" rel="noopener" class="feed-card">' +
+            '<div class="feed-thumb">' +
+              '<img src="' + it.thumb + '" alt="' + it.title.replace(/"/g, '&quot;') + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + FALLBACK_THUMB + '\';">' +
+            '</div>' +
+            '<div class="feed-body">' +
+              '<div class="feed-meta">' +
+                '<span class="feed-badge ' + it.source + '">' + it.badge + '</span>' +
+                '<span class="feed-date">' + it.date + '</span>' +
+              '</div>' +
+              '<div class="feed-title">' + it.title + '</div>' +
+            '</div>' +
+          '</a>';
+      }
+      listEl.innerHTML = html;
+    }
+
+    function loadLatestFeeds() {
+      var vocusRss = encodeURIComponent('https://vocus.cc/rss/salon/cclin_realty');
+      var ytRss = encodeURIComponent('https://www.youtube.com/feeds/videos.xml?user=cclin_realty');
+      var apiBase = 'https://api.rss2json.com/v1/api.json?rss_url=';
+
+      var fetchVocus = fetch(apiBase + vocusRss)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.status !== 'ok' || !data.items) return [];
+          return data.items.slice(0, 3).map(function(item) {
+            return {
+              source: 'vocus',
+              badge: '方格子專欄',
+              title: item.title,
+              link: item.link,
+              pubTime: new Date(item.pubDate).getTime() || 0,
+              date: formatDateStr(item.pubDate),
+              thumb: extractThumb(item, 'vocus')
+            };
+          });
+        })
+        .catch(function() { return []; });
+
+      var fetchYt = fetch(apiBase + ytRss)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.status !== 'ok' || !data.items) return [];
+          return data.items.slice(0, 3).map(function(item) {
+            return {
+              source: 'yt',
+              badge: 'YouTube',
+              title: item.title,
+              link: item.link,
+              pubTime: new Date(item.pubDate).getTime() || 0,
+              date: formatDateStr(item.pubDate),
+              thumb: extractThumb(item, 'yt')
+            };
+          });
+        })
+        .catch(function() { return []; });
+
+      Promise.all([fetchVocus, fetchYt]).then(function(results) {
+        var combined = results[0].concat(results[1]);
+        combined.sort(function(a, b) {
+          return b.pubTime - a.pubTime;
+        });
+        renderFeeds(combined.slice(0, 3));
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadLatestFeeds);
+  </script>
+</body>
+</html>
