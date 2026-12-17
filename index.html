@@ -54,6 +54,72 @@
       text-align: center;
       height: fit-content;
     }
+
+    /* 跑馬燈區塊（測試AAA） */
+    .ticker-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #18221c;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      font-size: 12px;
+      border: 1px solid #2b3c32;
+    }
+    .ticker-tag {
+      background: var(--accent-green);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+    .ticker-viewport {
+      overflow: hidden;
+      white-space: nowrap;
+      flex: 1;
+      position: relative;
+    }
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      padding-left: 100%;
+      animation: ticker-scroll 22s linear infinite;
+      will-change: transform;
+    }
+    .ticker-bar:hover .ticker-track {
+      animation-play-state: paused;
+    }
+    .ticker-item {
+      color: #ffffff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .ticker-item:hover {
+      text-decoration: underline;
+    }
+    .ticker-src {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e6f4ea;
+    }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
     .avatar-wrap {
       width: 92px;
       height: 92px;
@@ -310,6 +376,18 @@
 </head>
 <body>
   <div class="container">
+    <div class="ticker-bar" id="ticker-bar">
+      <span class="ticker-tag">測試AAA</span>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="ticker-track">
+          <a class="ticker-item" href="https://ekls9521436.github.io/" target="_blank" rel="noopener">
+            <span class="ticker-src">快訊</span>
+            <span>中山區最新房市觀點與行情動態持續更新中</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
     <a href="https://www.myhousingex.com.tw/agents/8LXXWRGR" target="_blank" rel="noopener" style="text-decoration:none;">
       <div class="avatar-wrap">
         <img src="https://ekls9521436.github.io/images/avatar.jpg" alt="CCLIN 林佳麒｜台北市中山區房仲・Go找房" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23006837%22/><text x=%2250%22 y=%2258%22 font-family=%22sans-serif%22 font-size=%2234%22 font-weight=%22bold%22 fill=%22white%22 text-anchor='middle'>CC</text></svg>';">
@@ -450,6 +528,38 @@
       "</svg>"
     );
 
+    var fallbackTickerItems = [
+      {
+        badge: '房貸試算',
+        title: '房貸月付金即時試算表｜快速估算每月負擔',
+        link: 'https://ekls9521436.github.io/loan/'
+      },
+      {
+        badge: '租金稅務',
+        title: '租金扣繳與稅金計算機｜房東租客必看試算',
+        link: 'https://ekls9521436.github.io/rent-tax/'
+      }
+    ];
+
+    function renderTicker(items) {
+      var trackEl = document.getElementById('ticker-track');
+      if (!trackEl) return;
+      var list = (Array.isArray(items) && items.length > 0) ? items.slice(0, 5) : fallbackTickerItems;
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        var safeLink = escapeHtml(sanitizeUrl(it.link));
+        var safeBadge = escapeHtml(it.badge || '觀點');
+        var safeTitle = escapeHtml(it.title || '');
+        html +=
+          '<a class="ticker-item" href="' + safeLink + '" target="_blank" rel="noopener">' +
+            '<span class="ticker-src">' + safeBadge + '</span>' +
+            '<span>' + safeTitle + '</span>' +
+          '</a>';
+      }
+      trackEl.innerHTML = html;
+    }
+
     function formatDateStr(dateStr) {
       var d = new Date(dateStr);
       if (isNaN(d.getTime())) return '';
@@ -588,12 +698,15 @@
         })
         .then(function(jsonItems) {
           if (Array.isArray(jsonItems) && jsonItems.length > 0) {
-            renderFeeds(getDiversifiedFeeds(jsonItems, 3));
+            var diversified = getDiversifiedFeeds(jsonItems, 3);
+            renderFeeds(diversified);
+            renderTicker(diversified);
             return;
           }
           throw new Error('empty_feeds_json');
         })
         .catch(function() {
+          renderTicker(fallbackTickerItems);
           var ytRss = encodeURIComponent('https://www.youtube.com/feeds/videos.xml?channel_id=UCfksNT92F2eIHlO9TDTorvg');
           fetch('https://api.rss2json.com/v1/api.json?rss_url=' + ytRss)
             .then(function(r) { return r.json(); })
