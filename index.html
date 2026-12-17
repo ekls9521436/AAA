@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>林佳麒 C.C.LIN｜住商不動產</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>CCLIN 林佳麒｜台北市中山區房仲・住商不動產</title>
   <link rel="canonical" href="https://ekls9521436.github.io/">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23006837'/><text x='50' y='65' font-family='sans-serif' font-size='44' font-weight='bold' fill='white' text-anchor='middle'>CC</text></svg>">
-  <meta name="description" content="北市中山區房仲｜林佳麒 C.C.LIN（CCLIN / 小C）。深耕台北市中山區，陪你從看屋、算行情到談個好價格。中山區買賣交給小C，讓成家這件事變簡單。">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://ekls9521436.github.io/images/favicon.png">
+  <link rel="apple-touch-icon" href="https://ekls9521436.github.io/images/favicon.png">
+  <meta name="description" content="台北市中山區房仲 CCLIN 林佳麒（C.C.LIN / 小C），任職於住商不動產建國民生加盟店。深耕合江、龍江生活圈與中山區不動產買賣、行情評估、租賃與稅務解析。">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="林佳麒 C.C.LIN｜住商不動產">
-  <meta property="og:title" content="林佳麒 C.C.LIN｜住商不動產｜Go找房">
+  <meta property="og:site_name" content="CCLIN 林佳麒｜住商不動產">
+  <meta property="og:title" content="CCLIN 林佳麒（林佳麒 C.C.LIN）｜台北市中山區房仲・Go找房">
   <meta property="og:description" content="深耕台北市中山區，陪你從看屋、算行情到談個好價格。中山區買賣交給小C，讓成家這件事變簡單。">
   <meta property="og:url" content="https://ekls9521436.github.io/">
-  <meta property="og:image" content="https://ekls9521436.github.io/avatar.jpg">
+  <meta property="og:image" content="https://ekls9521436.github.io/images/og-image.jpg">
 
   <style>
     :root {
@@ -27,7 +31,7 @@
       --muted: #555555;
       --border: #dce5df;
     }
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
@@ -45,27 +49,11 @@
       max-width: 440px;
       background: var(--card);
       border-radius: 20px;
-      padding: 24px 22px 22px;
+      padding: 28px 22px 22px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
       text-align: center;
       height: fit-content;
     }
-    .top-bar { display: flex; justify-content: flex-end; margin-bottom: 4px; }
-    .share-btn {
-      background: #f0f5f2;
-      color: var(--primary);
-      border: 1px solid #cce3d5;
-      border-radius: 20px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: background 0.2s;
-    }
-    .share-btn:hover { background: #e1eee7; }
     .avatar-wrap {
       width: 92px;
       height: 92px;
@@ -86,7 +74,7 @@
     h1 { margin: 0 0 8px; font-size: 21px; font-weight: 800; color: #111; letter-spacing: 0.5px; }
     .bio { margin: 0 0 16px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
     .bio strong { color: var(--primary); font-weight: 700; }
-    .socials { display: flex; justify-content: center; gap: 16px; margin-bottom: 18px; }
+    .socials { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; }
     .social-link {
       width: 38px;
       height: 38px;
@@ -99,6 +87,8 @@
       text-decoration: none;
       transition: all 0.2s ease;
       border: 1px solid #e0ece5;
+      padding: 0;
+      cursor: pointer;
     }
     .social-link:hover { background: var(--primary); color: #ffffff; transform: translateY(-2px); }
     .social-link svg { width: 19px; height: 19px; fill: currentColor; }
@@ -266,6 +256,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s;
+      z-index: 999;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -274,10 +265,19 @@
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
     "@id": "https://ekls9521436.github.io/#agent",
-    "name": "林佳麒 C.C.LIN",
-    "alternateName": ["CCLIN", "cclin", "C.C.LIN", "C.C. Lin", "小C", "Go找房"],
+    "name": "CCLIN 林佳麒（林佳麒 C.C.LIN）",
+    "alternateName": ["CCLIN", "cclin", "C.C.LIN", "C.C. Lin", "C.C.佳麒", "小C", "Go找房"],
+    "description": "台北市中山區房仲 CCLIN 林佳麒，專注中山區不動產買賣、實價行情評估、租賃與稅務解析。",
     "jobTitle": "不動產經紀營業員",
     "identifier": "(108)登字第352811號",
+    "priceRange": "房仲服務諮詢",
+    "knowsAbout": [
+      "台北市中山區房地產",
+      "合江街生活圈",
+      "龍江路生活圈",
+      "不動產稅務與租金扣繳",
+      "房貸試算與購屋評估"
+    ],
     "worksFor": {
       "@type": "Organization",
       "name": "住商不動產 建國民生加盟店 / 豐陞不動產仲介經紀有限公司"
@@ -291,11 +291,12 @@
       "addressCountry": "TW",
       "addressLocality": "中山區",
       "addressRegion": "台北市",
-      "streetAddress": "建國北路二段107號"
+      "streetAddress": "建國北路二段107號",
+      "postalCode": "104"
     },
     "telephone": "+886-968-783-477",
     "url": "https://ekls9521436.github.io/",
-    "image": "https://ekls9521436.github.io/avatar.jpg",
+    "image": "https://ekls9521436.github.io/images/avatar.jpg",
     "sameAs": [
       "https://www.instagram.com/cclin_realty",
       "https://www.facebook.com/cclin.realty",
@@ -309,13 +310,9 @@
 </head>
 <body>
   <div class="container">
-    <div class="top-bar">
-      <button type="button" class="share-btn" onclick="sharePage()">🔗 分享名片</button>
-    </div>
-
     <a href="https://www.myhousingex.com.tw/agents/8LXXWRGR" target="_blank" rel="noopener" style="text-decoration:none;">
       <div class="avatar-wrap">
-        <img src="https://ekls9521436.github.io/avatar.jpg" alt="林佳麒 C.C.LIN｜Go找房" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23006837%22/><text x=%2250%22 y=%2258%22 font-family=%22sans-serif%22 font-size=%2234%22 font-weight=%22bold%22 fill=%22white%22 text-anchor='middle'>CC</text></svg>';">
+        <img src="https://ekls9521436.github.io/images/avatar.jpg" alt="CCLIN 林佳麒｜台北市中山區房仲・Go找房" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23006837%22/><text x=%2250%22 y=%2258%22 font-family=%22sans-serif%22 font-size=%2234%22 font-weight=%22bold%22 fill=%22white%22 text-anchor='middle'>CC</text></svg>';">
       </div>
     </a>
 
@@ -339,6 +336,9 @@
       <a href="https://vocus.cc/salon/cclin_realty" target="_blank" rel="noopener" class="social-link" aria-label="方格子房產稅務專欄" title="方格子房產稅務專欄">
         <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
       </a>
+      <button type="button" class="social-link" onclick="sharePage()" aria-label="分享名片" title="分享名片">
+        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+      </button>
     </div>
 
     <div class="contact-group">
@@ -391,11 +391,10 @@
       </div>
     </details>
 
-    <!-- 最新動態區塊（秒開渲染，不轉圈等待） -->
     <div class="feed-section" id="feed-section">
       <div class="feed-header">
-        <h2>📌 最新市場觀點與影音</h2>
-        <span class="feed-hint">全平台同步更新</span>
+        <h2>📌 小C房產筆記與影音</h2>
+        <span class="feed-hint">持續更新</span>
       </div>
       <div class="feed-list" id="feed-list"></div>
     </div>
@@ -410,11 +409,26 @@
   <div class="toast" id="toast">已複製名片網址，可直接貼上分享！</div>
 
   <script>
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url) {
+      var u = String(url || '').trim();
+      if (/^https?:\/\//i.test(u)) return u;
+      return 'https://ekls9521436.github.io/';
+    }
+
     function sharePage() {
-      var url = window.location.href;
+      var url = 'https://ekls9521436.github.io/';
       if (navigator.share) {
         navigator.share({
-          title: '林佳麒 C.C.LIN (CCLIN)｜Go找房｜北市中山區房仲',
+          title: 'CCLIN 林佳麒（林佳麒 C.C.LIN）｜Go找房｜北市中山區房仲',
           text: '深耕台北市中山區，陪你從看屋、算行情到談個好價格。中山區買賣交給小C，讓成家這件事變簡單。',
           url: url
         }).catch(function(){});
@@ -451,7 +465,7 @@
           return 'https://i.ytimg.com/vi/' + match[1] + '/hqdefault.jpg';
         }
       }
-      if (item.thumbnail && item.thumbnail.indexOf('http') === 0) return item.thumbnail;
+      if (item.thumbnail && /^https?:\/\//i.test(item.thumbnail)) return item.thumbnail;
       return FALLBACK_THUMB;
     }
 
@@ -460,24 +474,29 @@
       var html = '';
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
+        var safeLink = escapeHtml(sanitizeUrl(it.link));
+        var safeSource = escapeHtml(it.source || 'myhousing');
+        var safeBadge = escapeHtml(it.badge || '專欄');
+        var safeDate = escapeHtml(it.date || '');
+        var safeTitle = escapeHtml(it.title || '');
+        var safeThumb = escapeHtml(sanitizeUrl(it.thumb || FALLBACK_THUMB));
         html +=
-          '<a href="' + it.link + '" target="_blank" rel="noopener" class="feed-card">' +
+          '<a href="' + safeLink + '" target="_blank" rel="noopener" class="feed-card">' +
             '<div class="feed-thumb">' +
-              '<img src="' + it.thumb + '" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + FALLBACK_THUMB + '\';">' +
+              '<img src="' + safeThumb + '" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + FALLBACK_THUMB + '\';">' +
             '</div>' +
             '<div class="feed-body">' +
               '<div class="feed-meta">' +
-                '<span class="feed-badge ' + it.source + '">' + it.badge + '</span>' +
-                '<span class="feed-date">' + it.date + '</span>' +
+                '<span class="feed-badge ' + safeSource + '">' + safeBadge + '</span>' +
+                '<span class="feed-date">' + safeDate + '</span>' +
               '</div>' +
-              '<div class="feed-title">' + it.title + '</div>' +
+              '<div class="feed-title">' + safeTitle + '</div>' +
             '</div>' +
           '</a>';
       }
       listEl.innerHTML = html;
     }
 
-    // 預設精選（0 秒立即顯示，不留白）
     var staticArticles = [
       {
         source: 'myhousing',
@@ -497,22 +516,84 @@
       }
     ];
 
+    function getTitleSimilarity(titleA, titleB) {
+      var clean = function(s) {
+        return (s || '')
+          .replace(/^【[^】]+】/, '')
+          .replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '');
+      };
+      var a = clean(titleA);
+      var b = clean(titleB);
+      if (!a || !b) return 0;
+
+      var setA = {};
+      for (var i = 0; i < a.length; i++) setA[a[i]] = true;
+
+      var setB = {};
+      var overlap = 0;
+      for (var j = 0; j < b.length; j++) {
+        if (!setB[b[j]]) {
+          setB[b[j]] = true;
+          if (setA[b[j]]) overlap++;
+        }
+      }
+      var minLen = Math.min(Object.keys(setA).length, Object.keys(setB).length);
+      return minLen > 0 ? (overlap / minLen) : 0;
+    }
+
+    function getDiversifiedFeeds(items, limit) {
+      var groups = [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var foundGroup = null;
+
+        for (var g = 0; g < groups.length; g++) {
+          if (getTitleSimilarity(groups[g].baseTitle, it.title) >= 0.5) {
+            foundGroup = groups[g];
+            break;
+          }
+        }
+        if (foundGroup) {
+          foundGroup.variants.push(it);
+        } else {
+          groups.push({ baseTitle: it.title, variants: [it] });
+        }
+      }
+
+      var result = [];
+      var lastSource = '';
+      for (var j = 0; j < groups.length && result.length < limit; j++) {
+        var variants = groups[j].variants;
+        var chosen = variants[0];
+
+        if (variants.length > 1 && chosen.source === lastSource) {
+          for (var v = 1; v < variants.length; v++) {
+            if (variants[v].source !== lastSource) {
+              chosen = variants[v];
+              break;
+            }
+          }
+        }
+        result.push(chosen);
+        lastSource = chosen.source;
+      }
+      return result;
+    }
+
     function loadLatestFeeds() {
-      // 1. 先嘗試讀取同網域 GitHub Actions 自動生成的 feeds.json（0.05 秒秒開）
-      fetch('https://ekls9521436.github.io/AAA/feeds.json?t=' + Math.floor(Date.now() / 600000))
+      fetch('https://ekls9521436.github.io/feeds.json?t=' + Math.floor(Date.now() / 600000))
         .then(function(r) {
           if (!r.ok) throw new Error('no_feeds_json');
           return r.json();
         })
         .then(function(jsonItems) {
           if (Array.isArray(jsonItems) && jsonItems.length > 0) {
-            renderFeeds(jsonItems.slice(0, 3));
+            renderFeeds(getDiversifiedFeeds(jsonItems, 3));
             return;
           }
           throw new Error('empty_feeds_json');
         })
         .catch(function() {
-          // 2. 尚未建立 feeds.json 時，直接秒抓 YouTube 最新 2 支 + 雙專欄入口（0.4 秒完成，絕不卡 11 秒）
           var ytRss = encodeURIComponent('https://www.youtube.com/feeds/videos.xml?channel_id=UCfksNT92F2eIHlO9TDTorvg');
           fetch('https://api.rss2json.com/v1/api.json?rss_url=' + ytRss)
             .then(function(r) { return r.json(); })
